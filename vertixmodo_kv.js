@@ -12,7 +12,7 @@ module.exports = function instalarVertixModo(app, ctx) {
     try {
       let j = valido(await kv.getJSON('vx:modo'));
       if (!j) { j = valido(JSON.parse((await store.read('vertix-modo.json')) || '{}')); if (j) await kv.setJSON('vx:modo', j); }   // primera vez: copia el que ya tenias
-      if (j) estado = j;
+      estado = j || { modo: 'normal', mensaje: '', cambio: 0 };   // leido bien pero sin nada guardado = normal
       t = Date.now();
     } catch (e) { console.error('[vertix-modo] no pude leer:', e.message); }
   }
