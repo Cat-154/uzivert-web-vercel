@@ -1,7 +1,7 @@
 'use strict';
 // Punto de entrada de Vercel: todas las rutas pasan por aqui (ver vercel.json).
 // vercel.json manda la ruta original en ?__p= y aqui se restaura, para que el servidor vea la misma ruta que vio el navegador.
-const app = require('../server.js');
+const app = require('../uzivert.js');
 module.exports = (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
