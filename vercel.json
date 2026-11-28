@@ -1,15 +1,5 @@
 {
   "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ],
-  "functions": {
-    "api/index.js": {
-      "maxDuration": 60,
-      "includeFiles": "{public/**,cargador_ofuscado.lua}"
-    }
-  }
+  "rewrites": [{ "source": "/:path*", "destination": "/api/index?__p=:path*" }],
+  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "{public/**,cargador_ofuscado.lua}" } }
 }
