@@ -93,7 +93,7 @@ function go(p) {
   document.body.classList.toggle('vx-mode', p === 'vertix');
   if (p === 'vertix') vxInit();
   if (compraTimer) { clearInterval(compraTimer); compraTimer = null; }
-  if (p === 'comprar') { cargarCompra(); compraTimer = setInterval(() => { if (!document.hidden) cargarCompra(); }, 30000); }
+  if (p === 'comprar') { cargarCompra(); compraTimer = setInterval(() => { if (!document.hidden) cargarCompra(); }, 60000); }
   if (p === 'inicio') cargarStockInicio();
 }
 document.querySelectorAll('[data-p]').forEach((a) => a.addEventListener('click', () => { closeMenu(); go(a.dataset.p); }));
@@ -137,7 +137,7 @@ $('s-form').addEventListener('submit', async (e) => {
     try { aplica(await api('/api/soporte/vivo/mensajes?token=' + encodeURIComponent(tok) + '&desde=' + desde)); }
     catch (e) { if (e.status === 404) { show($('sv-res'), 'El chat terminó.', false); fin(); } }
   }
-  function abre() { $('sv-pre').classList.add('hide'); $('sv-chat').classList.remove('hide'); clearInterval(timer); timer = setInterval(poll, 3000); }
+  function abre() { $('sv-pre').classList.add('hide'); $('sv-chat').classList.remove('hide'); clearInterval(timer); timer = setInterval(poll, 5000); }
   async function estado() { try { const e = await api('/api/soporte/vivo/estado'); $('sv-sub').textContent = e.disponible ? 'El equipo está conectado ahora. Inicia el chat y te responden en vivo.' : 'Ahora no hay nadie conectado: Vertix toma tu caso y se lo pasa al equipo.'; } catch {} }
   $('sv-start').addEventListener('click', async (ev) => {
     ev.target.disabled = true;
