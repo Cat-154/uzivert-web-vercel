@@ -13,7 +13,7 @@ function memoria() {
   return async function cmd(a) {
     const [c0, k, ...r] = a; const c = String(c0).toUpperCase();
     if (c === 'GET') return vivo(k) ? d.get(k) : null;
-    if (c === 'SET') { d.set(k, String(r[0])); exp.delete(k); const i = r.findIndex((x) => String(x).toUpperCase() === 'EX'); if (i > 0) exp.set(k, Date.now() + Number(r[i + 1]) * 1000); return 'OK'; }
+    if (c === 'SET') { if (r.some((x) => String(x).toUpperCase() === 'NX') && vivo(k)) return null; d.set(k, String(r[0])); exp.delete(k); const i = r.findIndex((x) => String(x).toUpperCase() === 'EX'); if (i > 0) exp.set(k, Date.now() + Number(r[i + 1]) * 1000); return 'OK'; }
     if (c === 'DEL') { const h = vivo(k); d.delete(k); exp.delete(k); return h ? 1 : 0; }
     if (c === 'GETDEL') { const v = vivo(k) ? d.get(k) : null; d.delete(k); exp.delete(k); return v; }
     if (c === 'INCR') { const v = (vivo(k) ? Number(d.get(k)) : 0) + 1; d.set(k, String(v)); return v; }
@@ -24,7 +24,11 @@ function memoria() {
     if (c === 'HGETALL') { const h = vivo(k) ? d.get(k) : {}; const o = []; for (const f of Object.keys(h)) o.push(f, String(h[f])); return o; }
     if (c === 'LPUSH') { const l = vivo(k) ? d.get(k) : []; l.unshift(String(r[0])); d.set(k, l); return l.length; }
     if (c === 'LTRIM') { const l = vivo(k) ? d.get(k) : []; d.set(k, l.slice(Number(r[0]), Number(r[1]) + 1)); return 'OK'; }
-    if (c === 'LRANGE') { const l = vivo(k) ? d.get(k) : []; return l.slice(Number(r[0]), Number(r[1]) + 1); }
+    if (c === 'LRANGE') { const l = vivo(k) ? d.get(k) : []; { let a = Number(r[0]), z = Number(r[1]); if (a < 0) a = Math.max(0, l.length + a); if (z < 0) z = l.length + z; return l.slice(a, z + 1); } }
+    if (c === 'RPUSH') { const l = vivo(k) ? d.get(k) : []; l.push(String(r[0])); d.set(k, l); return l.length; }
+    if (c === 'HDEL') { const h = vivo(k) ? d.get(k) : {}; const t = r[0] in h; delete h[r[0]]; return t ? 1 : 0; }
+    if (c === 'EXPIRE') { if (!vivo(k)) return 0; exp.set(k, Date.now() + Number(r[0]) * 1000); return 1; }
+    if (c === 'MGET') { return [k, ...r].map((x) => (vivo(x) && typeof d.get(x) === 'string' ? d.get(x) : null)); }
     throw new Error('comando no soportado: ' + c);
   };
 }
