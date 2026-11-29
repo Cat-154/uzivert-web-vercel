@@ -69,3 +69,34 @@
   );
   btn.addEventListener('click', cargar);
 })();
+
+
+// ---- Pestana "Stock" (stock diario de Premium y Exclusiva) ----
+(function () {
+  const bar = document.getElementById('tabs'), panel = document.getElementById('panel');
+  if (!bar || !panel || typeof api !== 'function') return;
+  const btn = document.createElement('button'); btn.dataset.t = 'stock'; btn.textContent = 'Stock'; bar.appendChild(btn);
+  const tab = document.createElement('div'); tab.className = 'tab hide'; tab.dataset.t = 'stock'; panel.appendChild(tab);
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = '<h3>Stock diario</h3><p>Cada plan arranca con 5 a 7. Si no se gasta se queda igual; al llegar a 0 se repone solo en un día nuevo (hora de Paraguay). Resta uno cada vez que vendas.</p><div id="stk-l"></div><div class="msg" id="stk-m"></div>';
+  tab.appendChild(card);
+  const L = card.querySelector('#stk-l'), M = card.querySelector('#stk-m');
+  async function cargar() { try { pintar((await api('/api/admin/stock')).planes); } catch (e) { show(M, e.message, false); } }
+  async function acc(plan, accion, valor) { try { pintar((await api('/api/admin/stock', { method: 'POST', body: { plan, accion, valor } })).planes); show(M, 'Listo.', true); } catch (e) { show(M, e.message, false); } }
+  function pintar(ps) {
+    L.textContent = '';
+    for (const p of ps) {
+      const row = document.createElement('div'); row.className = 'row'; row.style.alignItems = 'center';
+      const nom = document.createElement('b'); nom.style.minWidth = '150px'; nom.textContent = p.nombre + (p.pronto ? ' (próximamente)' : ': ' + p.stock + ' de ' + p.max);
+      row.append(nom);
+      if (!p.pronto) {
+        const mk = (t, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (cls) b.className = cls; b.addEventListener('click', f); return b; };
+        const n = document.createElement('input'); n.type = 'number'; n.min = 0; n.max = 99; n.placeholder = 'Fijar'; n.style.width = '90px';
+        row.append(mk('-1 (vendido)', () => acc(p.id, 'menos')), mk('+1', () => acc(p.id, 'mas'), 'ghost'), n, mk('Fijar', () => { if (n.value !== '') acc(p.id, 'set', Number(n.value)); }, 'ghost'), mk('Reponer 5-7', () => acc(p.id, 'reponer'), 'ghost'));
+      }
+      L.append(row);
+    }
+  }
+  btn.addEventListener('click', () => { cargar(); });
+  setTimeout(() => { if (window.__adminTab && window.__adminTab() === 'stock') cargar(); }, 400);
+})();
