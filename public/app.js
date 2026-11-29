@@ -77,6 +77,7 @@ async function cargarEstado() {
     $('es-hora').textContent = 'Última comprobación: ' + fdate(d.chequeado) + '. Se actualiza sola cada minuto.';
   } catch (e) { $('es-box').textContent = ''; $('es-box').append(txt('p', 'No se pudo cargar el estado. Intenta de nuevo en un momento.', 'nota')); }
 }
+let compraTimer = null;
 function go(p) {
   document.querySelectorAll('.page').forEach((s) => s.classList.toggle('on', s.id === 'p-' + p));
   document.querySelectorAll('#nav a[data-p]').forEach((a) => a.classList.toggle('on', a.dataset.p === p));
@@ -91,10 +92,13 @@ function go(p) {
   if (p === 'foro') showList();
   document.body.classList.toggle('vx-mode', p === 'vertix');
   if (p === 'vertix') vxInit();
+  if (compraTimer) { clearInterval(compraTimer); compraTimer = null; }
+  if (p === 'comprar') { cargarCompra(); compraTimer = setInterval(() => { if (!document.hidden) cargarCompra(); }, 30000); }
+  if (p === 'inicio') cargarStockInicio();
 }
 document.querySelectorAll('[data-p]').forEach((a) => a.addEventListener('click', () => { closeMenu(); go(a.dataset.p); }));
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
-api('/api/config').then((c) => { $('dc').href = c.discord; $('dc2').href = c.discord; if (c.version) { $('ver').textContent = c.version; $('ver2').textContent = c.version; } }).catch(() => {});
+api('/api/config').then((c) => { $('dc').href = c.discord; $('dc2').href = c.discord; if ($('dc3')) $('dc3').href = c.discord; if (c.version) { $('ver').textContent = c.version; $('ver2').textContent = c.version; } }).catch(() => {});
 $('year').textContent = new Date().getFullYear();
 
 // --- soporte ---
@@ -583,7 +587,7 @@ function vxInit() {
   });
 }
 const start = location.hash.slice(1);
-if (['inicio', 'verificar', 'soporte', 'scripts', 'foro', 'creador', 'creditos', 'terminos', 'estado', 'faq', 'updates', 'vertix', 'donaciones'].includes(start)) go(start);
+if (['inicio', 'verificar', 'soporte', 'scripts', 'foro', 'creador', 'creditos', 'terminos', 'estado', 'faq', 'updates', 'vertix', 'comprar'].includes(start)) go(start);
 
 // Banner y fondo de la seccion Creador (los sube el admin)
 fetch('/api/creador-info').then((r) => r.json()).then((i) => {
@@ -609,3 +613,76 @@ fetch('/api/creador-info').then((r) => r.json()).then((i) => {
     b.appendChild(s); setTimeout(() => s.remove(), 650);
   }, { passive: true });
 })();
+
+
+// ===== v1.3: intro de Vertix, inicio, comprar, terminos =====
+(function () {
+  const intro = $('intro');
+  try { if (intro && (sessionStorage.getItem('vx_intro') || matchMedia('(prefers-reduced-motion:reduce)').matches)) intro.remove(); } catch {}
+  const fin = () => { try { sessionStorage.setItem('vx_intro', '1'); } catch {} document.documentElement.classList.remove('intro-on'); if (intro) { intro.classList.add('fuera'); setTimeout(() => intro.remove(), 600); } };
+  if ($('intro')) { $("in-skip").addEventListener('click', fin); intro.addEventListener('click', fin); setTimeout(fin, 4500); }
+  // el conejo del inicio: copia del de la intro (o el mismo dibujo si la intro ya no esta)
+  const src = $('rb-src'), hero = $('vh-rabbit');
+  if (src && hero) {
+    const r = src.cloneNode(true); r.removeAttribute('id'); hero.appendChild(r);
+    hero.addEventListener('click', () => { hero.classList.remove('salta'); void hero.offsetWidth; hero.classList.add('salta'); setTimeout(() => hero.classList.remove('salta'), 700); });
+    // los ojos siguen el puntero un poco
+    const ojos = r.querySelectorAll('.rb-eye ellipse:first-child');
+    window.addEventListener('pointermove', (e) => {
+      const b = hero.getBoundingClientRect(); const dx = Math.max(-1, Math.min(1, (e.clientX - (b.left + b.width / 2)) / 300)), dy = Math.max(-1, Math.min(1, (e.clientY - (b.top + b.height / 2)) / 300));
+      ojos.forEach((o) => { o.style.transform = `translate(${dx * 3}px,${dy * 3}px)`; });
+    }, { passive: true });
+  }
+  // terminos: indice con salto y resaltado
+  const toc = $('t-toc');
+  if (toc) toc.addEventListener('click', (e) => { const a = e.target.closest('a[data-t]'); if (!a) return; const s = $(a.dataset.t); if (!s) return; s.classList.add('in'); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); });
+})();
+const BENEF = {
+  premium: ['Pestañas y motores propios dentro del hub', 'Pago único y permanente', 'Ligada a tu cuenta de Roblox'],
+  exclusiva: ['Funciones exclusivas dentro del hub', 'Pago único y permanente', 'Ligada a tu cuenta de Roblox'],
+};
+const fmtDesde = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'long' }); } catch { return d; } };
+async function cargarCompra() {
+  const box = $('cp-box'); if (!box) return;
+  try {
+    const d = await api('/api/stock');
+    box.textContent = '';
+    for (const p of d.planes) {
+      const card = document.createElement('div'); const ag = !p.pronto && p.stock <= 0;
+      card.className = 'cp-card' + (ag ? ' ag' : '') + (p.pronto ? ' pr' : '');
+      const tag = p.pronto ? ['Próximamente', ''] : ag ? ['Agotado', 'no'] : ['Disponible', 'ok'];
+      const top = document.createElement('div'); top.className = 'cp-top';
+      const h = document.createElement('h3'); h.textContent = p.nombre;
+      const t = document.createElement('span'); t.className = 'cp-tag ' + tag[1]; t.textContent = tag[0]; top.append(h, t);
+      const pr = document.createElement('div'); pr.className = 'cp-price'; pr.textContent = p.robux; const sm = document.createElement('small'); sm.textContent = 'Robux'; pr.append(sm);
+      const meter = document.createElement('div'); meter.className = 'cp-meter';
+      const tot = p.pronto ? 7 : Math.max(p.max, p.stock, 1);
+      for (let i = 0; i < tot; i++) { const x = document.createElement('i'); if (i < p.stock) x.className = 'on'; meter.append(x); }
+      const q = document.createElement('div'); q.className = 'cp-q';
+      if (p.pronto) q.textContent = 'Disponible desde el ' + fmtDesde(p.desde) + '.';
+      else if (ag) q.textContent = 'Agotado por hoy. Se repone solo en un día nuevo.';
+      else { const b = document.createElement('b'); b.textContent = p.stock; q.append('Quedan ', b, ' de ' + p.max + ' hoy'); }
+      const ul = document.createElement('ul'); for (const x of BENEF[p.id] || []) { const li = document.createElement('li'); li.textContent = x; ul.append(li); }
+      const btn = document.createElement('button'); btn.type = 'button';
+      if (p.pronto || ag) { btn.disabled = true; btn.textContent = p.pronto ? 'Próximamente' : 'Agotado'; }
+      else { btn.textContent = 'Comprar por Discord'; btn.addEventListener('click', () => { const u = ($('dc') || {}).href; if (u) window.open(u, '_blank', 'noopener'); }); }
+      card.append(top, pr, meter, q, ul, btn); box.append(card);
+    }
+    const n = $('cp-nota'); if (n) n.textContent = 'El stock se actualiza solo. Si no se gasta, queda como está.';
+  } catch { box.innerHTML = '<p class="nota">No se pudo cargar el stock. Intenta de nuevo en un momento.</p>'; }
+}
+async function cargarStockInicio() {
+  const b = $('vh-stock'); if (!b) return;
+  try {
+    const d = await api('/api/stock'); b.textContent = '';
+    for (const p of d.planes) { const s = document.createElement('span'); const bb = document.createElement('b'); if (p.pronto) { s.textContent = p.nombre + ': próximamente'; } else if (p.stock <= 0) { s.className = 'ag'; s.textContent = p.nombre + ': agotado hoy'; } else { s.append(p.nombre + ': ', bb); bb.textContent = p.stock; s.append(' en stock'); } b.append(s); }
+  } catch {}
+}
+
+(function () {
+  const els = document.querySelectorAll('#p-terminos .tsec,#p-terminos .tfin');
+  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((en) => { en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+  els.forEach((e) => io.observe(e));
+})();
+cargarStockInicio();
