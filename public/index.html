@@ -4,21 +4,46 @@
 <title>Uzivert Hub</title><meta name="description" content="Uzivert Hub: scripts para Roblox, soporte y verificación de cuenta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="/style.css"></head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9bdc7"/></linearGradient><linearGradient id="vxg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e5ea"/><stop offset="1" stop-color="#9a9da6"/></linearGradient></defs></svg>
+<div id="intro" aria-hidden="true">
+  <div class="in-bg"></div><div class="in-ring r1"></div><div class="in-ring r2"></div>
+  <div class="in-stage">
+    <div class="in-rabbit"><svg class="rb" id="rb-src" viewBox="0 0 200 240" role="img" aria-label="Vertix, la mascota de Uzivert Hub">
+  <ellipse class="rb-sh" cx="100" cy="234" rx="46" ry="6"/>
+  <g class="rb-all">
+    <g class="rb-ear l"><ellipse cx="74" cy="52" rx="16" ry="46" transform="rotate(-9 74 52)" fill="url(#vxg)"/><ellipse cx="74" cy="58" rx="7" ry="29" transform="rotate(-9 74 58)" fill="#80848f"/></g>
+    <g class="rb-ear r"><ellipse cx="126" cy="52" rx="16" ry="46" transform="rotate(9 126 52)" fill="url(#vxg)"/><ellipse cx="126" cy="58" rx="7" ry="29" transform="rotate(9 126 58)" fill="#80848f"/></g>
+    <ellipse cx="100" cy="196" rx="44" ry="36" fill="url(#vxg2)"/>
+    <ellipse cx="72" cy="228" rx="16" ry="8" fill="url(#vxg2)"/><ellipse cx="128" cy="228" rx="16" ry="8" fill="url(#vxg2)"/>
+    <ellipse cx="100" cy="128" rx="58" ry="50" fill="url(#vxg)"/>
+    <ellipse cx="68" cy="146" rx="9" ry="6" fill="#fff" opacity=".28"/><ellipse cx="132" cy="146" rx="9" ry="6" fill="#fff" opacity=".28"/>
+    <g class="rb-eye"><ellipse cx="78" cy="124" rx="7" ry="9" fill="#0c0d14"/><circle cx="80.5" cy="120.5" r="2.6" fill="#fff"/></g>
+    <g class="rb-eye"><ellipse cx="122" cy="124" rx="7" ry="9" fill="#0c0d14"/><circle cx="124.5" cy="120.5" r="2.6" fill="#fff"/></g>
+    <path d="M94 139h12l-6 7z" fill="#80848f"/>
+    <path d="M100 146q-5 7-12 3M100 146q5 7 12 3" fill="none" stroke="#80848f" stroke-width="2.4" stroke-linecap="round"/>
+    <g stroke="#9a9da6" stroke-width="2" stroke-linecap="round" opacity=".75"><path d="M62 141 36 135M62 148 36 153M138 141l26-6M138 148l26 5"/></g>
+  </g>
+</svg><div class="in-sparks"><i style="--a:0deg;--d:110px;--s:0.6"></i><i style="--a:25deg;--d:132px;--s:0.85"></i><i style="--a:51deg;--d:154px;--s:1.1"></i><i style="--a:77deg;--d:110px;--s:1.35"></i><i style="--a:102deg;--d:132px;--s:0.6"></i><i style="--a:128deg;--d:154px;--s:0.85"></i><i style="--a:154deg;--d:110px;--s:1.1"></i><i style="--a:180deg;--d:132px;--s:1.35"></i><i style="--a:205deg;--d:154px;--s:0.6"></i><i style="--a:231deg;--d:110px;--s:0.85"></i><i style="--a:257deg;--d:132px;--s:1.1"></i><i style="--a:282deg;--d:154px;--s:1.35"></i><i style="--a:308deg;--d:110px;--s:0.6"></i><i style="--a:334deg;--d:132px;--s:0.85"></i></div></div>
+    <div class="in-title" aria-label="Uzivert Hub"><span style="--i:0">U</span><span style="--i:1">Z</span><span style="--i:2">I</span><span style="--i:3">V</span><span style="--i:4">E</span><span style="--i:5">R</span><span style="--i:6">T</span><span class="sp"></span><span style="--i:8">H</span><span style="--i:9">U</span><span style="--i:10">B</span></div>
+    <div class="in-sub">Vertix te da la bienvenida</div>
+  </div>
+  <button type="button" class="in-skip" id="in-skip">Saltar</button>
+</div>
 <div id="cr-fondo" aria-hidden="true"></div>
 <canvas id="stars"></canvas>
 <header>
   <div class="brand" id="brand" role="link" tabindex="0"><div class="orb"></div>UZIVERT HUB</div>
   <button class="burger" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
-  <nav id="nav"><span class="pill" id="pill"></span><a data-p="inicio" class="on">Inicio</a><a data-p="scripts">Scripts</a><a data-p="foro">Foro</a><a data-p="vertix">Vertix</a><a data-p="soporte">Soporte</a></nav>
+  <nav id="nav"><span class="pill" id="pill"></span><a data-p="inicio" class="on">Inicio</a><a data-p="scripts">Scripts</a><a data-p="comprar">Comprar</a><a data-p="foro">Foro</a><a data-p="vertix">Vertix</a><a data-p="soporte">Soporte</a></nav>
 </header>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Menú">
   <div class="dr-head"><div class="brand"><div class="orb"></div>UZIVERT HUB</div><button class="close" id="menu-close" aria-label="Cerrar menú">&times;</button></div>
   <div class="dr-list">
+    <a data-p="comprar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Comprar membresía</a>
     <a data-p="verificar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Verificar (opcional)</a>
     <a data-p="updates"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Updates</a>
     <a data-p="vertix"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8.6" cy="6" rx="2" ry="4.6" transform="rotate(-8 8.6 6)"/><ellipse cx="15.4" cy="6" rx="2" ry="4.6" transform="rotate(8 15.4 6)"/><ellipse cx="12" cy="15.6" rx="6.6" ry="5.2"/><circle cx="9.7" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="14.3" cy="15" r=".9" fill="currentColor" stroke="none"/><path d="M11 17.3h2l-1 1.1z" fill="currentColor"/></svg>Vertix <span class="beta" style="margin-left:2px">BETA</span></a>
-    <a data-p="donaciones"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg>Donaciones</a>
     <a data-p="estado"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>Estado del servicio</a>
     <a data-p="faq"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg>Preguntas frecuentes</a>
     <a data-p="creador"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg>Creador</a>
@@ -30,14 +55,43 @@
 </aside>
 <main>
   <section class="page on" id="p-inicio">
-    <div class="hero"><div class="orb"></div><h1>UZIVERT HUB</h1><p class="lead">Scripts para Roblox. Todo en un solo lugar.</p>
-      <div class="row" style="justify-content:center"><button data-go="scripts">Ver scripts</button><button class="ghost" data-go="vertix">Hablar con Vertix</button></div></div>
-    <div class="grid" style="margin-top:34px">
-      <div class="card"><h3>API segura</h3><p>Conexiones cifradas y protegidas.</p></div>
-      <div class="card"><h3>Anti stealers</h3><p>Protección contra robo de cuentas.</p></div>
-      <div class="card"><h3>Sin trabas</h3><p>Copia los scripts directo, sin verificar nada.</p></div>
-      <div class="card"><h3>Verificar es opcional</h3><p>Sirve para el foro y para tu cuenta. Nunca pedimos contraseña, PIN ni correo.</p></div>
+    <div class="vh">
+      <div class="vh-glow" aria-hidden="true"></div>
+      <div class="vh-rabbit" id="vh-rabbit" aria-hidden="true"></div>
+      <span class="vh-badge">Scripts para Roblox</span>
+      <h1>UZIVERT HUB</h1>
+      <p class="lead">Todo en un solo lugar: scripts, soporte y una IA que te ayuda.</p>
+      <div class="row" style="justify-content:center"><button data-go="scripts">Ver scripts</button><button class="ghost" data-go="vertix">Hablar con Vertix</button></div>
+      <div class="vh-pills"><span>Gratis</span><span>Sin verificar</span><span>Soporte en vivo</span><span>Comunidad en Discord</span></div>
     </div>
+    <h2 class="vh-h">Todo lo que necesitas</h2>
+    <div class="grid vh-grid"><div class="card vh-f"><div class="vh-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.500 4l-3 16"/></svg></div><h3>Scripts listos</h3><p>Copia, pega y ejecuta. Los scripts gratuitos no piden verificar nada.</p></div><div class="card vh-f"><div class="vh-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>API segura</h3><p>Conexiones cifradas y contenido entregado solo a quien corresponde.</p></div><div class="card vh-f"><div class="vh-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Anti stealers</h3><p>Protección contra el robo de cuentas. Nunca pedimos contraseña, PIN ni correo.</p></div><div class="card vh-f"><div class="vh-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8.600" cy="6" rx="2" ry="4.600"/><ellipse cx="15.400" cy="6" rx="2" ry="4.600"/><circle cx="12" cy="15" r="6"/></svg></div><h3>Vertix, tu asistente</h3><p>Una IA que te ayuda con dudas y errores de los scripts, a cualquier hora.</p></div><div class="card vh-f"><div class="vh-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></div><h3>Foro y soporte en vivo</h3><p>Habla con la comunidad o con el equipo cuando necesites ayuda.</p></div><div class="card vh-f"><div class="vh-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.600 5.600 6.100.8-4.500 4.200 1.200 6L12 16.600 6.600 19.600l1.200-6L3.300 9.400l6.100-.8z"/></svg></div><h3>Membresías</h3><p>Premium y Exclusiva con funciones extra. Pago único y permanente.</p></div></div>
+    <h2 class="vh-h">Cómo empezar</h2>
+    <div class="vh-steps">
+      <div class="vh-st"><b>1</b><div><h3>Elige tu script</h3><p>Entra a Scripts y busca el de tu juego.</p></div></div>
+      <div class="vh-st"><b>2</b><div><h3>Cópialo</h3><p>Un toque y queda copiado, sin pasos extra.</p></div></div>
+      <div class="vh-st"><b>3</b><div><h3>Ejecútalo</h3><p>Pégalo en tu ejecutor y listo. Si falla, Vertix te ayuda.</p></div></div>
+    </div>
+    <div class="card vh-buy">
+      <div><span class="beta" style="margin:0">MEMBRESÍAS</span><h3 style="margin-top:10px;font-size:20px">Premium y Exclusiva</h3>
+        <p style="margin-top:6px">Funciones extra con pago único. Se venden por stock diario.</p>
+        <div class="vh-stock" id="vh-stock"></div></div>
+      <button data-go="comprar">Ver stock y comprar</button>
+    </div>
+    <div class="card vh-dc"><div><h3>Únete a la comunidad</h3><p>Novedades, ayuda y gente que usa los mismos scripts.</p></div><a class="btn dcbtn" id="dc3" target="_blank" rel="noopener">Abrir Discord</a></div>
+  </section>
+
+  <section class="page" id="p-comprar">
+    <h2>Comprar membresía</h2><p class="lead" style="font-size:16px;margin-top:6px">Se venden por stock diario. Si no se gasta, el stock se queda como está; cuando se agota, se repone solo.</p>
+    <div class="cp-grid" id="cp-box"><p class="nota">Cargando...</p></div>
+    <p class="nota" id="cp-nota" style="margin-top:6px"></p>
+    <div class="card" style="margin-top:18px"><h3>Cómo comprar</h3>
+      <div class="vh-steps cp-steps">
+        <div class="vh-st"><b>1</b><div><h3>Abre un ticket</h3><p>Entra al Discord y pide tu membresía.</p></div></div>
+        <div class="vh-st"><b>2</b><div><h3>Paga en Robux</h3><p>El staff te dice cómo enviar el pago.</p></div></div>
+        <div class="vh-st"><b>3</b><div><h3>Recibe el acceso</h3><p>Registramos tu usuario de Roblox y listo.</p></div></div>
+      </div></div>
+    <p class="nota" style="margin-top:12px">Al comprar aceptas los <a class="lnk" data-go="terminos">Términos y condiciones</a>. El pago es único, no es suscripción.</p>
   </section>
 
   <section class="page" id="p-creador">
@@ -56,22 +110,6 @@
     <div id="up-box"><p class="nota">Cargando...</p></div>
   </section>
 
-  <section class="page" id="p-donaciones">
-    <h2>Donaciones</h2><p class="lead" style="font-size:16px;margin-top:6px">Ayuda a mejorar Vertix y Uzivert Hub.</p>
-    <div class="card" style="margin-top:14px;text-align:center"><span class="beta" style="margin:0">PRÓXIMAMENTE</span>
-      <p style="margin:12px 0 6px"><b>Las donaciones estarán disponibles pronto.</b></p>
-      <p class="nota">Todavía no hay cuenta habilitada: no envíes dinero a nadie que diga ser de Uzivert Hub.</p></div>
-    <div class="card" style="margin-top:14px"><h3>Qué es Vertix</h3>
-      <p class="nota" style="font-size:15px;line-height:1.6">Vertix es un asistente de inteligencia artificial inspirado en Jarvis. Fue creado por Uzivert para ayudar a la comunidad de Uzivert Hub con sus dudas y con los problemas que tengan con los scripts, y para hacerles todo más fácil.</p></div>
-    <div class="card" style="margin-top:14px"><h3>En qué estado está</h3>
-      <p class="nota" style="font-size:15px;line-height:1.6">Vertix está en desarrollo (beta). Todavía no cuenta con un modelo lo bastante potente, y por eso a veces puede equivocarse o tardar en responder.</p></div>
-    <div class="card" style="margin-top:14px"><h3>Para qué servirán las donaciones</h3>
-      <p class="nota" style="font-size:15px;line-height:1.6">Para mejorar a Vertix vamos a abrir una cuenta de donaciones. Con lo que se done se va a financiar:</p>
-      <ul class="ck ok"><li>Una base de datos propia.</li><li>Mejores modelos de IA.</li><li>Más tokens, para que más personas puedan usarlo.</li><li>Un dominio propio para la página.</li><li>Una API más segura.</li></ul>
-      <p class="nota" style="font-size:15px;line-height:1.6">El creador no se quedará con nada de este dinero. Todo será invertido en Uzivert Hub y en Vertix, para que tengan la mejor experiencia posible.</p></div>
-    <div class="card" style="margin-top:14px"><h3>Nuestro compromiso</h3>
-      <p class="nota" style="font-size:15px;line-height:1.6">Vertix siempre estará para ayudarte, siempre y cuando haya tokens disponibles.</p></div>
-  </section>
   <section class="page" id="p-estado">
     <h2>Estado del servicio</h2><p class="lead" style="font-size:16px;margin-top:6px">Mira si todo está funcionando ahora mismo.</p>
     <div id="es-box"><p class="nota">Cargando...</p></div>
@@ -93,58 +131,38 @@
   </section>
 
   <section class="page" id="p-terminos">
-    <style>
-      #p-terminos .t-head{margin-bottom:22px}
-      #p-terminos .t-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-      #p-terminos .t-meta span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--sub)}
-      #p-terminos .tdoc{display:flex;flex-direction:column;gap:14px}
-      #p-terminos .tsec{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px 64px;opacity:0;transform:translateY(26px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),border-color .3s}
-      #p-terminos .tsec.in{opacity:1;transform:none}
-      #p-terminos .tsec:hover{border-color:#3a3d4a}
-      #p-terminos .tsec .n{position:absolute;left:18px;top:20px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx);background:#14151c}
-      #p-terminos .tsec h3{margin:0 0 8px;font-size:17px}
-      #p-terminos .tsec p{margin:0;color:var(--sub);line-height:1.65;font-size:14.5px}
-      #p-terminos .tsec ul{margin:10px 0 0;padding-left:18px;color:var(--sub);line-height:1.65;font-size:14.5px}
-      #p-terminos .tsec li{margin-bottom:6px}
-      #p-terminos .tsec b{color:var(--tx)}
-      #p-terminos .tfin{text-align:center;padding:34px 10px 10px;opacity:0;transform:translateY(26px);transition:all .6s cubic-bezier(.2,.8,.2,1)}
-      #p-terminos .tfin.in{opacity:1;transform:none}
-      #p-terminos .tfin p{color:var(--sub);margin:0 0 16px}
-      @media(max-width:560px){#p-terminos .tsec{padding:18px 16px 16px 16px}#p-terminos .tsec .n{position:static;margin-bottom:10px}}
-      @media(prefers-reduced-motion:reduce){#p-terminos .tsec,#p-terminos .tfin{opacity:1;transform:none;transition:none}}
-    </style>
     <div class="t-head">
       <h2>Términos y condiciones</h2>
       <p class="lead" style="font-size:16px;margin-top:6px">Las reglas de uso de Uzivert Hub, sus scripts y sus membresías. Léelas con calma: al usar el servicio las aceptas.</p>
-      <div class="t-meta"><span>Última actualización: 23 de noviembre de 2026</span><span>Incluye Premium y Exclusiva</span><span>Compras en Robux</span></div>
+      <div class="t-meta"><span>Última actualización: 29 de noviembre de 2026</span><span>Incluye Premium y Exclusiva</span><span>Compras en Robux</span></div>
     </div>
+    <div class="t-sum"><h3>En resumen</h3><ul>
+      <li><b>Los scripts son bajo tu responsabilidad:</b> usarlos puede tener consecuencias en tu cuenta de Roblox.</li>
+      <li><b>Verificar es opcional.</b> Nunca pedimos contraseña, PIN ni correo.</li>
+      <li><b>Premium y Exclusiva</b> son pagos únicos en Robux, personales e intransferibles.</li>
+      <li><b>No se permite</b> revender, compartir, copiar ni redistribuir el contenido de pago.</li>
+      <li><b>Podemos sancionar</b> el abuso, el fraude y la evasión de baneos.</li></ul>
+      <p class="nota">Este resumen es una guía rápida. Lo que vale son los términos completos de abajo.</p></div>
+    <div class="t-toc" id="t-toc" aria-label="Índice"><a data-t="t1"><b>1</b>Aceptación de los términos</a><a data-t="t2"><b>2</b>Uso bajo tu responsabilidad</a><a data-t="t3"><b>3</b>Sin garantía y disponibilidad</a><a data-t="t4"><b>4</b>Cuenta y verificación</a><a data-t="t5"><b>5</b>Datos que se guardan</a><a data-t="t6"><b>6</b>Membresías Premium y Exclusiva</a><a data-t="t7"><b>7</b>Dispositivo, loader y HWID</a><a data-t="t8"><b>8</b>Compras y pagos</a><a data-t="t9"><b>9</b>Licencia y restricciones</a><a data-t="t10"><b>10</b>Vertix (asistente de IA)</a><a data-t="t11"><b>11</b>Foro y comunidad</a><a data-t="t12"><b>12</b>Sanciones y revocación</a><a data-t="t13"><b>13</b>Propiedad intelectual</a><a data-t="t14"><b>14</b>Limitación de responsabilidad</a><a data-t="t15"><b>15</b>Cambios en los términos</a><a data-t="t16"><b>16</b>Contacto</a></div>
     <div class="tdoc" id="t-doc">
-      <article class="tsec"><span class="n">1</span><h3>Aceptación de los términos</h3><p>Al usar esta página, el Discord o cualquier script de Uzivert Hub aceptas estos términos en su totalidad. Si no estás de acuerdo con alguno, no uses el servicio. Uzivert Hub es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Roblox Corporation.</p></article>
-      <article class="tsec"><span class="n">2</span><h3>Uso bajo tu responsabilidad</h3><p>Los scripts de Uzivert Hub son herramientas para Roblox. Usar scripts de terceros puede ir contra las normas de Roblox o de cada juego y puede causar sanciones en tu cuenta, incluida la suspensión. Los usas bajo tu propia responsabilidad y Uzivert Hub no se hace responsable de ninguna sanción, pérdida de cuenta, objetos o progreso.</p></article>
-      <article class="tsec"><span class="n">3</span><h3>Sin garantía y disponibilidad</h3><p>La página y los scripts se ofrecen tal cual, sin garantía de que funcionen siempre ni de que no tengan errores. Pueden dejar de funcionar cuando un juego o Roblox cambia, y pueden ponerse en mantenimiento, modificarse o retirarse en cualquier momento y sin aviso. Esto aplica también a las funciones de pago.</p></article>
-      <article class="tsec"><span class="n">4</span><h3>Cuenta y verificación</h3><p>La verificación de cuenta es opcional: puedes usar los scripts gratuitos sin verificarte. Sirve para publicar en el foro, para que el staff reconozca tu cuenta y para vincular tu membresía. Solo pedimos pegar un código de palabras en tu descripción pública de Roblox o vincular tu Discord. Eres responsable de lo que se haga con tu cuenta y de no compartir tu loader ni tu identificador.</p></article>
-      <article class="tsec"><span class="n">5</span><h3>Datos que se guardan</h3><p>Al ejecutar un script se puede registrar tu nombre de usuario e ID público de Roblox, la cantidad de ejecuciones y la fecha de la primera y la última, para contar el uso y sancionar abusos. En las membresías se guarda además un identificador de tu dispositivo (HWID) en forma cifrada, tu cuenta de Discord vinculada y el plan que tienes. No guardamos contraseñas ni datos de pago. No vendemos tus datos.</p></article>
-      <article class="tsec"><span class="n">6</span><h3>Membresías Premium y Exclusiva</h3><p>Uzivert Hub ofrece dos membresías opcionales, independientes entre sí: <b>Premium</b> (160 Robux) y <b>Exclusiva</b> (80 Robux, disponible desde el 10 de diciembre). Son pases separados y acumulables: comprar una no incluye la otra, y quien compra ambas recibe ambas. Cada una desbloquea funciones, motores y pestañas propias dentro del hub. El hub gratuito sigue disponible para todos.</p><ul><li>El pago es único y la membresía es permanente mientras el servicio exista y no incumplas estos términos; no hay suscripción ni cobros recurrentes.</li><li>Las funciones de cada membresía pueden mejorarse, cambiarse, corregirse o reemplazarse con el tiempo; se agregarán y arreglarán más cosas, pero no se promete una lista fija de funciones.</li><li>La membresía es personal e intransferible: queda ligada a tu cuenta de Roblox. No se puede vender, prestar ni compartir.</li></ul></article>
-      <article class="tsec"><span class="n">7</span><h3>Dispositivo, loader y HWID</h3><p>Para proteger tu membresía, esta se vincula a tu cuenta de Roblox y al dispositivo donde la activas. El contenido de pago se entrega desde nuestro servidor solo a la cuenta y al dispositivo vinculados.</p><ul><li>Si cambias de dispositivo, puedes resetear tu HWID desde el panel de Discord una vez cada 6 horas.</li><li>Tu loader personal es solo tuyo. Compartirlo, filtrarlo o intentar extraer o copiar el contenido de pago es motivo de revocación inmediata sin reembolso.</li><li>Intentar eludir la validación, falsificar un dispositivo o usar una membresía ajena también es motivo de revocación.</li></ul></article>
-      <article class="tsec"><span class="n">8</span><h3>Compras y pagos</h3><p>Las compras se hacen en Robux. El proceso es manual: envías el pago, el staff lo confirma, registra tu usuario de Roblox con el plan comprado y recibes el acceso. Los tiempos de activación pueden variar según la disponibilidad del staff.</p><ul><li>Las transferencias de Robux se rigen por las normas de Roblox, incluidas sus comisiones. Uzivert Hub no controla ni garantiza esos procesos.</li><li>Como son productos digitales de entrega inmediata, las compras no son reembolsables, salvo error comprobable nuestro (por ejemplo un cobro duplicado o un plan mal activado), que se corrige con reposición o reembolso a criterio del staff.</li><li>Si el pago se revierte, se disputa o resulta fraudulento, la membresía se revoca.</li><li>Guarda tu comprobante: lo puedes necesitar para reclamar en soporte.</li></ul></article>
-      <article class="tsec"><span class="n">9</span><h3>Licencia y restricciones</h3><p>Al comprar una membresía recibes una licencia personal, limitada, no exclusiva e intransferible para usar las funciones en tu cuenta. No está permitido copiar, descompilar, desofuscar, redistribuir, revender, publicar ni usar el contenido de pago fuera de Uzivert Hub, ni usarlo para ofrecer servicios propios.</p></article>
-      <article class="tsec"><span class="n">10</span><h3>Vertix (asistente de IA)</h3><p>Vertix es el asistente de inteligencia artificial de Uzivert Hub, disponible en la página y en el Discord. Sus respuestas las genera una IA: pueden tener errores, no son garantía ni consejo profesional y debes comprobarlas antes de confiar en ellas. No compartas datos personales ni contraseñas con Vertix.</p></article>
-      <article class="tsec"><span class="n">11</span><h3>Foro y comunidad</h3><p>Sé respetuoso. No se permiten links, estafas, spam, insultos ni contenido ilegal u ofensivo. El staff puede borrar mensajes, cerrar temas y bloquear el acceso al foro o al Discord sin aviso.</p></article>
-      <article class="tsec"><span class="n">12</span><h3>Sanciones y revocación</h3><p>Podemos limitar, suspender o quitar el acceso a los scripts, a la verificación, al foro o a una membresía a quien abuse del servicio, intente robar o redistribuir el contenido, evada baneos, cometa fraude o incumpla estos términos. Una membresía revocada por incumplimiento no es reembolsable.</p></article>
-      <article class="tsec"><span class="n">13</span><h3>Propiedad intelectual</h3><p>Los scripts, el diseño, las marcas y el contenido de Uzivert Hub son de su creador. Roblox y los nombres de los juegos pertenecen a sus respectivos dueños. Todos los derechos reservados.</p></article>
-      <article class="tsec"><span class="n">14</span><h3>Limitación de responsabilidad</h3><p>En la máxima medida permitida, Uzivert Hub no responde por daños directos o indirectos derivados del uso del servicio, incluidos sanciones, pérdida de cuentas, datos o progreso, ni por interrupciones o cambios en las funciones. Tu única compensación por una compra defectuosa es la que se indica en la sección Compras y pagos.</p></article>
-      <article class="tsec"><span class="n">15</span><h3>Cambios en los términos</h3><p>Podemos actualizar estos términos en cualquier momento. La versión vigente es la publicada en esta página y seguir usando el servicio significa que la aceptas. Los cambios importantes se avisarán en el Discord.</p></article>
-      <article class="tsec"><span class="n">16</span><h3>Contacto</h3><p>Dudas, compras o reclamos: pestaña Soporte de esta página o el Discord de Uzivert Hub.</p></article>
+      <article class="tsec" id="t1"><span class="n">1</span><h3>Aceptación de los términos</h3><p>Al usar esta página, el Discord o cualquier script de Uzivert Hub aceptas estos términos en su totalidad. Si no estás de acuerdo con alguno, no uses el servicio. Uzivert Hub es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Roblox Corporation.</p></article>
+      <article class="tsec" id="t2"><span class="n">2</span><h3>Uso bajo tu responsabilidad</h3><p>Los scripts de Uzivert Hub son herramientas para Roblox. Usar scripts de terceros puede ir contra las normas de Roblox o de cada juego y puede causar sanciones en tu cuenta, incluida la suspensión. Los usas bajo tu propia responsabilidad y Uzivert Hub no se hace responsable de ninguna sanción, pérdida de cuenta, objetos o progreso.</p></article>
+      <article class="tsec" id="t3"><span class="n">3</span><h3>Sin garantía y disponibilidad</h3><p>La página y los scripts se ofrecen tal cual, sin garantía de que funcionen siempre ni de que no tengan errores. Pueden dejar de funcionar cuando un juego o Roblox cambia, y pueden ponerse en mantenimiento, modificarse o retirarse en cualquier momento y sin aviso. Esto aplica también a las funciones de pago.</p></article>
+      <article class="tsec" id="t4"><span class="n">4</span><h3>Cuenta y verificación</h3><p>La verificación de cuenta es opcional: puedes usar los scripts gratuitos sin verificarte. Sirve para publicar en el foro, para que el staff reconozca tu cuenta y para vincular tu membresía. Solo pedimos pegar un código de palabras en tu descripción pública de Roblox o vincular tu Discord. Eres responsable de lo que se haga con tu cuenta y de no compartir tu loader ni tu identificador.</p></article>
+      <article class="tsec" id="t5"><span class="n">5</span><h3>Datos que se guardan</h3><p>Al ejecutar un script se puede registrar tu nombre de usuario e ID público de Roblox, la cantidad de ejecuciones y la fecha de la primera y la última, para contar el uso y sancionar abusos. En las membresías se guarda además un identificador de tu dispositivo (HWID) en forma cifrada, tu cuenta de Discord vinculada y el plan que tienes. No guardamos contraseñas ni datos de pago. No vendemos tus datos.</p></article>
+      <article class="tsec" id="t6"><span class="n">6</span><h3>Membresías Premium y Exclusiva</h3><p>Uzivert Hub ofrece dos membresías opcionales, independientes entre sí: <b>Premium</b> (160 Robux) y <b>Exclusiva</b> (80 Robux, disponible desde el 10 de diciembre). Son pases separados y acumulables: comprar una no incluye la otra, y quien compra ambas recibe ambas. Cada una desbloquea funciones, motores y pestañas propias dentro del hub. El hub gratuito sigue disponible para todos.</p><ul><li>El pago es único y la membresía es permanente mientras el servicio exista y no incumplas estos términos; no hay suscripción ni cobros recurrentes.</li><li>Las funciones de cada membresía pueden mejorarse, cambiarse, corregirse o reemplazarse con el tiempo; se agregarán y arreglarán más cosas, pero no se promete una lista fija de funciones.</li><li>La membresía es personal e intransferible: queda ligada a tu cuenta de Roblox. No se puede vender, prestar ni compartir.</li></ul></article>
+      <article class="tsec" id="t7"><span class="n">7</span><h3>Dispositivo, loader y HWID</h3><p>Para proteger tu membresía, esta se vincula a tu cuenta de Roblox y al dispositivo donde la activas. El contenido de pago se entrega desde nuestro servidor solo a la cuenta y al dispositivo vinculados.</p><ul><li>Si cambias de dispositivo, puedes resetear tu HWID desde el panel de Discord una vez cada 6 horas.</li><li>Tu loader personal es solo tuyo. Compartirlo, filtrarlo o intentar extraer o copiar el contenido de pago es motivo de revocación inmediata sin reembolso.</li><li>Intentar eludir la validación, falsificar un dispositivo o usar una membresía ajena también es motivo de revocación.</li></ul></article>
+      <article class="tsec" id="t8"><span class="n">8</span><h3>Compras y pagos</h3><p>Las compras se hacen en Robux. Las membresías se venden por <b>stock diario limitado</b>: si el stock de un plan está agotado no se puede comprar hasta que se reponga, y el stock puede cambiar sin aviso. El proceso es manual: envías el pago, el staff lo confirma, registra tu usuario de Roblox con el plan comprado y recibes el acceso. Los tiempos de activación pueden variar según la disponibilidad del staff.</p><ul><li>Las transferencias de Robux se rigen por las normas de Roblox, incluidas sus comisiones. Uzivert Hub no controla ni garantiza esos procesos.</li><li>Como son productos digitales de entrega inmediata, las compras no son reembolsables, salvo error comprobable nuestro (por ejemplo un cobro duplicado o un plan mal activado), que se corrige con reposición o reembolso a criterio del staff.</li><li>Si el pago se revierte, se disputa o resulta fraudulento, la membresía se revoca.</li><li>Guarda tu comprobante: lo puedes necesitar para reclamar en soporte.</li></ul></article>
+      <article class="tsec" id="t9"><span class="n">9</span><h3>Licencia y restricciones</h3><p>Al comprar una membresía recibes una licencia personal, limitada, no exclusiva e intransferible para usar las funciones en tu cuenta. No está permitido copiar, descompilar, desofuscar, redistribuir, revender, publicar ni usar el contenido de pago fuera de Uzivert Hub, ni usarlo para ofrecer servicios propios.</p></article>
+      <article class="tsec" id="t10"><span class="n">10</span><h3>Vertix (asistente de IA)</h3><p>Vertix es el asistente de inteligencia artificial de Uzivert Hub, disponible en la página y en el Discord. Sus respuestas las genera una IA: pueden tener errores, no son garantía ni consejo profesional y debes comprobarlas antes de confiar en ellas. No compartas datos personales ni contraseñas con Vertix.</p></article>
+      <article class="tsec" id="t11"><span class="n">11</span><h3>Foro y comunidad</h3><p>Sé respetuoso. No se permiten links, estafas, spam, insultos ni contenido ilegal u ofensivo. El staff puede borrar mensajes, cerrar temas y bloquear el acceso al foro o al Discord sin aviso.</p></article>
+      <article class="tsec" id="t12"><span class="n">12</span><h3>Sanciones y revocación</h3><p>Podemos limitar, suspender o quitar el acceso a los scripts, a la verificación, al foro o a una membresía a quien abuse del servicio, intente robar o redistribuir el contenido, evada baneos, cometa fraude o incumpla estos términos. Una membresía revocada por incumplimiento no es reembolsable.</p></article>
+      <article class="tsec" id="t13"><span class="n">13</span><h3>Propiedad intelectual</h3><p>Los scripts, el diseño, las marcas y el contenido de Uzivert Hub son de su creador. Roblox y los nombres de los juegos pertenecen a sus respectivos dueños. Todos los derechos reservados.</p></article>
+      <article class="tsec" id="t14"><span class="n">14</span><h3>Limitación de responsabilidad</h3><p>En la máxima medida permitida, Uzivert Hub no responde por daños directos o indirectos derivados del uso del servicio, incluidos sanciones, pérdida de cuentas, datos o progreso, ni por interrupciones o cambios en las funciones. Tu única compensación por una compra defectuosa es la que se indica en la sección Compras y pagos.</p></article>
+      <article class="tsec" id="t15"><span class="n">15</span><h3>Cambios en los términos</h3><p>Podemos actualizar estos términos en cualquier momento. La versión vigente es la publicada en esta página y seguir usando el servicio significa que la aceptas. Los cambios importantes se avisarán en el Discord.</p></article>
+      <article class="tsec" id="t16"><span class="n">16</span><h3>Contacto</h3><p>Dudas, compras o reclamos: pestaña Soporte de esta página o el Discord de Uzivert Hub.</p></article>
     </div>
     <div class="tfin" id="t-fin"><p>¿Todo claro? Empieza con los scripts oficiales de Uzivert Hub.</p><button data-go="scripts">Obtener scripts</button></div>
-    <script>
-      (function(){
-        var els=document.querySelectorAll('#p-terminos .tsec,#p-terminos .tfin');
-        if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
-        var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}})},{threshold:0.12,rootMargin:'0px 0px -30px 0px'});
-        els.forEach(function(e){io.observe(e)});
-      })();
-    </script>
   </section>
 
   <section class="page" id="p-scripts">
