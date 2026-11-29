@@ -258,7 +258,7 @@ SOBRE UZIVERT HUB (esto lo sabes con seguridad):
   La verificación es OPCIONAL para todos: sirve para que al ejecutar el script te salga un cartel de bienvenida y tener tu perfil y el rol de Verificado. Nunca digas que hay que verificarse para usar un script. Sí hay baneos para quien abuse, y al ejecutar se registra el usuario de Roblox por seguridad.
 - Para qué sirven: ayudan a jugar, tanto a jugadores nuevos como antiguos. No son para abusar. Ningún script está garantizado: se intenta que todos funcionen siempre, pero a veces fallan o necesitan actualización. Nunca prometas que funcionan siempre, ni digas que son seguros o indetectables.
 - Hay un servidor de Discord oficial, un bot (Vertix también vive ahí), una API y esta página web (uzivert-hub.onrender.com).
-- La página tiene: Inicio, Verificar, Scripts, Foro, Updates, Estado del servicio, Preguntas frecuentes, Soporte, Donaciones (próximamente), Creador, Créditos y Términos.
+- La página tiene: Inicio, Verificar, Scripts, Foro, Updates, Estado del servicio, Preguntas frecuentes, Soporte, Comprar (membresías Premium y Exclusiva con stock diario), Creador, Créditos y Términos.
 
 VERIFICACIÓN (reglas fijas): nunca pidas ni aceptes contraseña, PIN, correo ni cookies de nadie; solo el usuario de Roblox. Si alguien no quiere poner el código en su perfil, dile con amabilidad que sin ese paso no se puede verificar. Se hace en la sección Verificar de la página: se verifica la cuenta de Roblox poniendo un código en la descripción del perfil. Si alguien no sabe cómo, explícaselo simple y con calma, y usa action {"type":"go","page":"verificar"}. No inventes pasos que no conozcas.
 
@@ -1532,6 +1532,7 @@ const SV = new Map();                                              // token -> c
 let svActivo = false, svVisto = 0, svSucio = false, svTimer = null;
 const svDisponible = () => svActivo && Date.now() - svVisto < 150e3;
 const svCargada = (async () => {
+  if (KV) return;
   try { const j = JSON.parse((await store.read('soporte-vivo.json')) || '{}'); svActivo = !!j.activo; for (const c of j.chats || []) if (c && c.token) SV.set(c.token, c); } catch (e) { console.error('[soporte-vivo] cargar:', e.message); }
 })();
 function svMarcar() { svSucio = true; if (SERVERLESS) { bg(svGuardar()); return; } if (!svTimer) svTimer = setTimeout(svGuardar, 8e3); }
@@ -1540,7 +1541,49 @@ async function svGuardar() {
   if (!svSucio) return; svSucio = false;
   try { await store.write('soporte-vivo.json', JSON.stringify({ activo: svActivo, chats: [...SV.values()].filter((c) => c.estado === 'abierto' || !c.enviado) })); } catch (e) { svSucio = true; console.error('[soporte-vivo] guardar:', e.message); }
 }
-const svPush = (c, de, t) => { c.msgs.push({ n: c.msgs.length + 1, de, t: String(t).slice(0, 1500), ts: Date.now() }); c.ult = Date.now(); svMarcar(); };
+// Con Redis (Vercel) cada chat vive en Redis: meta en el hash sv:m (token -> JSON) y mensajes en la lista sv:l:<token>.
+// Asi cualquier instancia del servidor ve el mismo chat y el soporte en vivo no se corta.
+const svEstado = async () => {                                     // { activo, visto }
+  if (!KV) { await svCargada; return { activo: svActivo, visto: svVisto }; }
+  const [a, v] = (await kv.cmd(['MGET', 'sv:activo', 'sv:visto'])) || [];
+  return { activo: a === '1', visto: Number(v) || 0 };
+};
+const svDisp = async () => { const e = await svEstado(); return e.activo && Date.now() - e.visto < 150e3; };
+const svVioAdmin = async () => { if (KV) await kv.set('sv:visto', Date.now(), 86400); else svVisto = Date.now(); };
+async function svLoad(token, desde) {                              // desde = undefined -> todos los mensajes
+  if (!KV) return SV.get(token) || null;
+  const m = await kv.cmd(['HGET', 'sv:m', token]); if (!m) return null;
+  let c; try { c = JSON.parse(m); } catch { return null; }
+  const from = desde == null ? 0 : Math.max(0, Number(desde) || 0);
+  const raw = (await kv.cmd(['LRANGE', 'sv:l:' + token, String(from), '-1'])) || [];
+  c.msgs = raw.map((x, i) => Object.assign(JSON.parse(x), { n: from + i + 1 }));
+  c.nmsg = from + raw.length;
+  return c;
+}
+const svTodos = async (c) => { if (!KV) return c; const f = await svLoad(c.token); if (f) { c.msgs = f.msgs; c.nmsg = f.nmsg; } return c; };
+const svTotal = (c) => (KV ? c.nmsg || 0 : c.msgs.length);
+async function svMeta(c) {                                         // guarda los datos del chat (sin mensajes)
+  if (!KV) { svMarcar(); return; }
+  const o = Object.assign({}, c); delete o.msgs; delete o.pensando;
+  await kv.cmd(['HSET', 'sv:m', c.token, JSON.stringify(o)]);
+}
+async function svTodosChats() {
+  if (!KV) return [...SV.values()];
+  const h = await kv.hgetall('sv:m'); const l = [];
+  for (const v of Object.values(h)) { try { l.push(JSON.parse(v)); } catch {} }
+  return l;
+}
+async function svBorrar(c) { if (!KV) { SV.delete(c.token); svMarcar(); return; } await kv.cmd(['HDEL', 'sv:m', c.token]); await kv.del('sv:l:' + c.token); }
+const svLock = async (k, seg) => { if (!KV) return true; return (await kv.cmd(['SET', k, '1', 'NX', 'EX', String(seg)])) === 'OK'; };
+const svPush = (c, de, t) => {
+  const m = { n: 0, de, t: String(t).slice(0, 1500), ts: Date.now() };
+  if (!KV) { m.n = c.msgs.length + 1; c.msgs.push(m); c.ult = m.ts; svMarcar(); return; }
+  return (async () => {
+    const len = await kv.cmd(['RPUSH', 'sv:l:' + c.token, JSON.stringify({ de: m.de, t: m.t, ts: m.ts })]);
+    m.n = len; c.msgs.push(m); c.ult = m.ts; c.ultimo = m.t.slice(0, 120); c.nmsg = len;
+    if (len === 1) await kv.cmd(['EXPIRE', 'sv:l:' + c.token, '10800']);
+  })();
+};
 const svVista = (c, desde) => ({ ok: true, modo: c.modo, estado: c.estado, msgs: c.msgs.filter((m) => m.n > (Number(desde) || 0)) });
 const SV_HORA = (ts) => new Date(ts - 3 * 3600e3).toISOString().slice(11, 16);   // hora de Paraguay aproximada (UTC-3)
 
@@ -1551,8 +1594,10 @@ Reglas: no prometas plazos ni arreglos. Nunca pidas contraseñas, PIN, cookies n
 Responde SOLO un objeto JSON con esta forma: {"say":"tu mensaje","fin":false,"contacto":"","resumen":""}. "fin" pasa a true solo cuando ya tienes el caso y el contacto (o se negó dos veces). "contacto" es el contacto que dio ("" si no). "resumen" es el caso en 1 a 3 líneas (solo cuando fin sea true).`;
 
 async function svVertix(c) {                                       // Vertix responde al chat
-  { const vm = app.__vxModo && app.__vxModo(); if (vm && vm.modo !== 'normal') { svPush(c, 'vertix', vm.mensaje + ' El equipo te responderá cuando pueda.'); return; } }
-  if (c.pensando) return; c.pensando = true;
+  { const vm = app.__vxModo && app.__vxModo(); if (vm && vm.modo !== 'normal') { await svPush(c, 'vertix', vm.mensaje + ' El equipo te responderá cuando pueda.'); await svMeta(c); return; } }
+  if (c.pensando) return;
+  if (KV && !(await svLock('sv:pn:' + c.token, 45))) return;
+  c.pensando = true;
   try {
     const hist = c.msgs.slice(-24).map((m) => ({ role: m.de === 'usuario' ? 'user' : 'assistant', content: m.t }));
     const disp = VX_MODELOS.filter((m) => !m.mant);
@@ -1562,12 +1607,13 @@ async function svVertix(c) {                                       // Vertix res
     if (!o || typeof o.say !== 'string') o = { say: (vxParse(raw).say || '').toString(), fin: false };
     const say = clean(o.say, 700) || 'Cuéntame qué pasó y con qué script.';
     if (o.contacto && typeof o.contacto === 'string' && o.contacto.trim()) c.contacto = clean(o.contacto, 100);
-    svPush(c, 'vertix', say);
+    await svPush(c, 'vertix', say);
     if (o.fin === true && c.msgs.some((m) => m.de === 'usuario')) { c.resumen = clean(o.resumen, 600); await svCerrar(c, 'Vertix terminó de tomar el caso'); }
+    else await svMeta(c);
   } catch (e) {
     console.error('[soporte-vivo] vertix:', e.message);
-    svPush(c, 'vertix', 'Tuve un problema para responder. Déjame tu usuario de Roblox o Discord y el equipo te escribirá.');
-  } finally { c.pensando = false; }
+    await svPush(c, 'vertix', 'Tuve un problema para responder. Déjame tu usuario de Roblox o Discord y el equipo te escribirá.'); await svMeta(c);
+  } finally { c.pensando = false; if (KV) await kv.del('sv:pn:' + c.token); }
 }
 async function svEnviarTxt(c) {
   if (!WEBHOOK_SOPORTE) return true;
@@ -1584,85 +1630,147 @@ async function svEnviarTxt(c) {
 }
 async function svCerrar(c, motivo) {
   if (c.estado === 'cerrado') return;
+  if (KV && !(await svLock('sv:cl:' + c.token, 60))) return;      // otra instancia ya lo esta cerrando
+  await svTodos(c);
   c.estado = 'cerrado'; c.motivo = motivo; c.cierre = Date.now();
-  if (!c.msgs.some((m) => m.de === 'usuario')) { c.enviado = true; svMarcar(); return; }       // nunca escribió: no se manda nada
+  if (!c.msgs.some((m) => m.de === 'usuario')) { c.enviado = true; await svMeta(c); return; }       // nunca escribio: no se manda nada
   try { await svEnviarTxt(c); c.enviado = true; } catch (e) { c.enviado = false; c.intentos = (c.intentos || 0) + 1; console.error('[soporte-vivo] enviar txt:', e.message); }
-  svMarcar();
+  await svMeta(c);
 }
-setInterval(async () => {
+// Revisa un chat: Vertix toma el caso si nadie respondio en 90 s. (con Redis se llama cuando la persona consulta)
+async function svTomar(c) {
+  if (c.estado !== 'abierto' || c.modo !== 'humano' || !c.espera || Date.now() - c.espera <= 90e3) return false;
+  if (KV && !(await svLock('sv:tk:' + c.token, 30))) return false;
+  await svTodos(c);
+  c.modo = 'vertix'; c.espera = null;
+  await svPush(c, 'vertix', 'Parece que nadie del equipo está disponible ahora. Soy Vertix y voy a tomar tu caso para que te respondan después.');
+  await svMeta(c);
+  await svVertix(c);
+  return true;
+}
+// Limpieza general: cierra por inactividad, reintenta envios y borra chats viejos.
+async function svBarrer() {
   const n = Date.now();
-  for (const [t, c] of SV) {
-    if (c.estado === 'abierto') {
-      if (c.modo === 'humano' && c.espera && n - c.espera > 90e3) {                        // nadie respondió: toma Vertix
-        c.modo = 'vertix'; c.espera = null;
-        svPush(c, 'vertix', 'Parece que nadie del equipo está disponible ahora. Soy Vertix y voy a tomar tu caso para que te respondan después.');
-        svVertix(c);
-      } else if (n - c.ult > 20 * 60e3) await svCerrar(c, 'Se cerró por inactividad');
-    } else if (c.estado === 'cerrado') {
-      if (!c.enviado && (c.intentos || 0) < 5) { try { await svEnviarTxt(c); c.enviado = true; svMarcar(); } catch { c.intentos = (c.intentos || 0) + 1; } }
-      else if (n - c.cierre > 15 * 60e3 && (c.enviado || c.intentos >= 5)) { SV.delete(t); svMarcar(); }
-    }
+  for (const c of await svTodosChats()) {
+    try {
+      if (c.estado === 'abierto') {
+        if (!(await svTomar(c)) && n - c.ult > 20 * 60e3) await svCerrar(c, 'Se cerró por inactividad');
+      } else if (c.estado === 'cerrado') {
+        if (!c.enviado && (c.intentos || 0) < 5) {
+          if (KV && !(await svLock('sv:rt:' + c.token, 60))) continue;
+          try { await svTodos(c); await svEnviarTxt(c); c.enviado = true; await svMeta(c); } catch { c.intentos = (c.intentos || 0) + 1; await svMeta(c); }
+        } else if (n - c.cierre > 15 * 60e3 && (c.enviado || c.intentos >= 5)) await svBorrar(c);
+      }
+    } catch (e) { console.error('[soporte-vivo] barrer:', e.message); }
   }
-}, 15e3).unref();
+}
+const svBarrerSuave = async () => { if (!KV || (await svLock('sv:sw', 60))) await svBarrer(); };
+if (!KV) setInterval(svBarrer, 15e3).unref();
 
-const svDe = (req) => { const t = clean(req.query.token || (req.body && req.body.token), 60); return /^[A-Za-z0-9_-]{20,60}$/.test(t) ? SV.get(t) : null; };
-app.get('/api/soporte/vivo/estado', async (req, res) => { noStore(res); await svCargada; res.json({ disponible: svDisponible() }); });
+const svTokenDe = (req) => { const t = clean(req.query.token || (req.body && req.body.token), 60); return /^[A-Za-z0-9_-]{20,60}$/.test(t) ? t : null; };
+const svDe = async (req, desde) => { const t = svTokenDe(req); if (!t) return null; if (!KV) return SV.get(t) || null; return svLoad(t, desde); };
+app.get('/api/soporte/vivo/estado', async (req, res) => { noStore(res); res.json({ disponible: await svDisp() }); });
 app.post('/api/soporte/vivo/iniciar', needJson, async (req, res) => {
   noStore(res); await svCargada;
   if (limited('sv:' + ip(req), 6, 3600e3)) return res.status(429).json({ error: 'Demasiados chats seguidos. Intenta más tarde.' });
-  if (SV.size > 300) return res.status(503).json({ error: 'Soporte en vivo está lleno ahora. Usa el formulario de abajo.' });
+  await svBarrerSuave();
+  const total = KV ? await kv.cmd(['HLEN', 'sv:m']) : SV.size;
+  if (total > 300) return res.status(503).json({ error: 'Soporte en vivo está lleno ahora. Usa el formulario de abajo.' });
   const b = req.body || {};
   const token = crypto.randomBytes(18).toString('base64url');
-  const c = { token, id: crypto.randomBytes(4).toString('hex'), nombre: clean(b.nombre, 40) || 'Visitante', contacto: clean(b.contacto, 100), modo: svDisponible() ? 'humano' : 'vertix', estado: 'abierto', creado: Date.now(), ult: Date.now(), msgs: [], sinLeer: 0, espera: null };
-  svPush(c, c.modo === 'humano' ? 'sistema' : 'vertix', c.modo === 'humano' ? 'Conectado con el equipo de soporte. Escribe tu mensaje y te responderán en breve.' : 'Hola, soy Vertix. Ahora no hay nadie del equipo conectado, así que te ayudo a dejar tu caso para que te respondan después. ¿Qué te pasó?');
-  SV.set(token, c);
+  const humano = await svDisp();
+  const c = { token, id: crypto.randomBytes(4).toString('hex'), nombre: clean(b.nombre, 40) || 'Visitante', contacto: clean(b.contacto, 100), modo: humano ? 'humano' : 'vertix', estado: 'abierto', creado: Date.now(), ult: Date.now(), msgs: [], sinLeer: 0, espera: null };
+  await svPush(c, c.modo === 'humano' ? 'sistema' : 'vertix', c.modo === 'humano' ? 'Conectado con el equipo de soporte. Escribe tu mensaje y te responderán en breve.' : 'Hola, soy Vertix. Ahora no hay nadie del equipo conectado, así que te ayudo a dejar tu caso para que te respondan después. ¿Qué te pasó?');
+  if (KV) await svMeta(c); else SV.set(token, c);
   res.json({ ok: true, token, modo: c.modo });
 });
 app.post('/api/soporte/vivo/enviar', needJson, async (req, res) => {
   noStore(res);
-  const c = svDe(req); if (!c) return res.status(404).json({ error: 'El chat ya no existe.' });
+  const c = await svDe(req); if (!c) return res.status(404).json({ error: 'El chat ya no existe.' });
   if (c.estado !== 'abierto') return res.status(400).json({ error: 'El chat ya terminó.' });
   if (limited('svm:' + c.token, 20, 60e3) || limited('svi:' + ip(req), 80, 600e3)) return res.status(429).json({ error: 'Vas muy rápido, espera un momento.' });
   const t = clean(req.body && req.body.texto, 800); if (!t) return res.status(400).json({ error: 'Escribe un mensaje.' });
-  if (c.msgs.length >= 80) { await svCerrar(c, 'Límite de mensajes'); return res.json(svVista(c, req.body.desde)); }
-  svPush(c, 'usuario', t);
-  if (c.modo === 'humano') { c.sinLeer = (c.sinLeer || 0) + 1; if (!c.espera) c.espera = Date.now(); }
-  else await svVertix(c);
+  if (svTotal(c) >= 80) { await svCerrar(c, 'Límite de mensajes'); return res.json(svVista(c, req.body.desde)); }
+  await svPush(c, 'usuario', t);
+  if (c.modo === 'humano') { c.sinLeer = (c.sinLeer || 0) + 1; if (!c.espera) c.espera = Date.now(); await svMeta(c); }
+  else { await svMeta(c); await svVertix(c); }
   res.json(svVista(c, req.body.desde));
 });
-app.get('/api/soporte/vivo/mensajes', (req, res) => {
+app.get('/api/soporte/vivo/mensajes', async (req, res) => {
   noStore(res);
   if (limited('svp:' + ip(req), 90, 60e3)) return res.status(429).json({ error: 'Demasiadas consultas.' });
-  const c = svDe(req); if (!c) return res.status(404).json({ error: 'El chat ya no existe.' });
+  let c = await svDe(req, req.query.desde); if (!c) return res.status(404).json({ error: 'El chat ya no existe.' });
+  if (await svTomar(c)) c = await svDe(req, req.query.desde) || c;
   res.json(svVista(c, req.query.desde));
 });
 app.post('/api/soporte/vivo/cerrar', needJson, async (req, res) => {
   noStore(res);
-  const c = svDe(req); if (!c) return res.json({ ok: true });
+  const c = await svDe(req); if (!c) return res.json({ ok: true });
   await svCerrar(c, 'La persona terminó el chat'); res.json({ ok: true });
 });
 // ---- lado admin ----
-app.get('/api/admin/soporte/estado', adminOnly, async (req, res) => { await svCargada; svVisto = Date.now(); res.json({ activo: svActivo, disponible: svDisponible() }); });
-app.post('/api/admin/soporte/activo', adminOnly, async (req, res) => { await svCargada; svActivo = !!(req.body && req.body.valor); svVisto = Date.now(); svMarcar(); res.json({ activo: svActivo, disponible: svDisponible() }); });
+app.get('/api/admin/soporte/estado', adminOnly, async (req, res) => { await svVioAdmin(); const e = await svEstado(); res.json({ activo: e.activo, disponible: await svDisp() }); });
+app.post('/api/admin/soporte/activo', adminOnly, async (req, res) => {
+  const v = !!(req.body && req.body.valor);
+  if (KV) { await kv.set('sv:activo', v ? '1' : '0', 30 * 86400); } else { await svCargada; svActivo = v; svMarcar(); }
+  await svVioAdmin(); res.json({ activo: v, disponible: await svDisp() });
+});
 app.get('/api/admin/soporte/chats', adminOnly, async (req, res) => {
-  await svCargada; svVisto = Date.now();
-  const l = [...SV.values()].filter((c) => c.estado === 'abierto').sort((a, b) => b.ult - a.ult).map((c) => ({ id: c.id, nombre: c.nombre, contacto: c.contacto, modo: c.modo, ult: c.ult, sinLeer: c.sinLeer || 0, ultimo: (c.msgs[c.msgs.length - 1] || {}).t || '' }));
-  res.json({ activo: svActivo, disponible: svDisponible(), chats: l });
+  await svVioAdmin(); await svBarrerSuave();
+  const l = (await svTodosChats()).filter((c) => c.estado === 'abierto').sort((a, b) => b.ult - a.ult).map((c) => ({ id: c.id, nombre: c.nombre, contacto: c.contacto, modo: c.modo, ult: c.ult, sinLeer: c.sinLeer || 0, ultimo: KV ? c.ultimo || '' : (c.msgs[c.msgs.length - 1] || {}).t || '' }));
+  const e = await svEstado(); res.json({ activo: e.activo, disponible: await svDisp(), chats: l });
 });
-const svPorId = (id) => [...SV.values()].find((c) => c.id === String(id));
-app.get('/api/admin/soporte/chat', adminOnly, (req, res) => {
-  const c = svPorId(req.query.id); if (!c) return res.status(404).json({ error: 'Ese chat ya no existe.' });
-  c.sinLeer = 0; res.json(Object.assign(svVista(c, req.query.desde), { nombre: c.nombre, contacto: c.contacto }));
+const svPorId = async (id, desde) => { const l = await svTodosChats(); const c = l.find((x) => x.id === String(id)); if (!c) return null; return KV ? svLoad(c.token, desde) : c; };
+app.get('/api/admin/soporte/chat', adminOnly, async (req, res) => {
+  const c = await svPorId(req.query.id, req.query.desde); if (!c) return res.status(404).json({ error: 'Ese chat ya no existe.' });
+  if (c.sinLeer) { c.sinLeer = 0; await svMeta(c); }
+  res.json(Object.assign(svVista(c, req.query.desde), { nombre: c.nombre, contacto: c.contacto }));
 });
-app.post('/api/admin/soporte/responder', adminOnly, (req, res) => {
-  const c = svPorId(req.body && req.body.id); if (!c || c.estado !== 'abierto') return res.status(404).json({ error: 'Ese chat ya terminó.' });
+app.post('/api/admin/soporte/responder', adminOnly, async (req, res) => {
+  const c = await svPorId(req.body && req.body.id, req.body && req.body.desde); if (!c || c.estado !== 'abierto') return res.status(404).json({ error: 'Ese chat ya terminó.' });
   const t = clean(req.body.texto, 800); if (!t) return res.status(400).json({ error: 'Escribe un mensaje.' });
-  c.modo = 'humano'; c.espera = null; c.sinLeer = 0; svPush(c, 'admin', t);
+  c.modo = 'humano'; c.espera = null; c.sinLeer = 0; await svPush(c, 'admin', t); await svMeta(c);
   res.json(svVista(c, req.body.desde));
 });
 app.post('/api/admin/soporte/cerrar', adminOnly, async (req, res) => {
-  const c = svPorId(req.body && req.body.id); if (c) await svCerrar(c, 'Lo cerró el equipo');
+  const c = await svPorId(req.body && req.body.id); if (c) await svCerrar(c, 'Lo cerró el equipo');
   res.json({ ok: true });
+});
+
+// ---------- STOCK diario de membresias (Premium / Exclusiva) ----------
+// Cada plan tiene un stock de 5 a 7. Si no se gasta se queda igual; cuando llega a 0 se repone solo (5 a 7) al empezar un dia nuevo (hora de Paraguay).
+const STOCK_PLANES = [{ id: 'premium', nombre: 'Premium', robux: 160, desde: '' }, { id: 'exclusiva', nombre: 'Exclusiva', robux: 80, desde: '2026-12-10' }];
+let stockMem = null, stockT = 0;
+const stockRnd = () => 5 + Math.floor(Math.random() * 3);
+async function stockCargar() {
+  if (stockMem && !KV && Date.now() - stockT < 5e3) return stockMem;
+  let j = null;
+  try { j = KV ? await kv.getJSON('stock') : JSON.parse((await store.read('stock.json')) || 'null'); } catch (e) { console.error('[stock] leer:', e.message); if (stockMem) return stockMem; }
+  stockMem = j && typeof j === 'object' ? j : {}; stockT = Date.now(); return stockMem;
+}
+async function stockGuardar(o) { stockMem = o; stockT = Date.now(); try { if (KV) await kv.setJSON('stock', o); else await store.write('stock.json', JSON.stringify(o)); } catch (e) { console.error('[stock] guardar:', e.message); } }
+async function stockEstado() {
+  const o = await stockCargar(), hoy = dia(); let cambio = false;
+  for (const p of STOCK_PLANES) {
+    if (p.desde && hoy < p.desde) continue;
+    const e = o[p.id];
+    if (!e || typeof e.n !== 'number') { const n = stockRnd(); o[p.id] = { n, max: n, dia: hoy }; cambio = true; }
+    else if (e.n <= 0 && e.dia !== hoy) { const n = stockRnd(); o[p.id] = { n, max: n, dia: hoy }; cambio = true; }
+  }
+  if (cambio) await stockGuardar(o);
+  return STOCK_PLANES.map((p) => { const e = o[p.id], pronto = !!(p.desde && hoy < p.desde); return { id: p.id, nombre: p.nombre, robux: p.robux, pronto, desde: p.desde, stock: pronto || !e ? 0 : Math.max(0, e.n), max: pronto || !e ? 0 : e.max }; });
+}
+app.get('/api/stock', async (req, res) => { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=10'); try { res.json({ planes: await stockEstado(), hoy: dia() }); } catch (e) { res.status(503).json({ error: 'No se pudo leer el stock.' }); } });
+app.get('/api/admin/stock', adminOnly, async (req, res) => { noStore(res); res.json({ planes: await stockEstado(), hoy: dia() }); });
+app.post('/api/admin/stock', adminOnly, needJson, async (req, res) => {
+  noStore(res); const b = req.body || {}; const p = STOCK_PLANES.find((x) => x.id === b.plan); if (!p) return res.status(400).json({ error: 'Plan no válido.' });
+  await stockEstado(); const o = await stockCargar(); const e = o[p.id] || { n: 0, max: 0, dia: dia() };
+  if (b.accion === 'menos') e.n = Math.max(0, e.n - 1); else if (b.accion === 'mas') { e.n = Math.min(99, e.n + 1); e.max = Math.max(e.max, e.n); }
+  else if (b.accion === 'set') { const v = Math.max(0, Math.min(99, Math.floor(Number(b.valor)))); if (!Number.isFinite(v)) return res.status(400).json({ error: 'Número no válido.' }); e.n = v; e.max = Math.max(v, 1); e.dia = dia(); }
+  else if (b.accion === 'reponer') { const n = stockRnd(); e.n = n; e.max = n; e.dia = dia(); }
+  else return res.status(400).json({ error: 'Acción no válida.' });
+  o[p.id] = e; await stockGuardar(o); audit(req, 'stock', `${p.id}: ${b.accion} -> ${e.n}`);
+  res.json({ planes: await stockEstado(), hoy: dia() });
 });
 
 // ---------- ADMIN: auditoría, ejecuciones, bóveda, seguridad y consola ----------
@@ -1740,7 +1848,7 @@ app.get('/api/admin/auditoria', adminOnly, async (req, res) => {
 });
 app.get('/api/admin/resumen', adminOnly, async (req, res) => {
   const e = await ejResumen(); await svCargada;
-  res.json({ ejecHoy: e.hoy, ejecTotal: e.total, dias: e.dias, scripts: (await loadIndex()).length, chats: [...SV.values()].filter((c) => c.estado === 'abierto').length, soporte: svDisponible(), bloqueadas: segBloq.size, almacenamiento: store.kind, uptime: Math.round(process.uptime()), memoria: Math.round(process.memoryUsage().rss / 1048576) });
+  res.json({ ejecHoy: e.hoy, ejecTotal: e.total, dias: e.dias, scripts: (await loadIndex()).length, chats: (await svTodosChats()).filter((c) => c.estado === 'abierto').length, soporte: await svDisp(), bloqueadas: segBloq.size, almacenamiento: store.kind, uptime: Math.round(process.uptime()), memoria: Math.round(process.memoryUsage().rss / 1048576) });
 });
 // IPs bloqueadas
 app.get('/api/admin/seguridad', adminOnly, (req, res) => res.json({ bloqueadas: [...segBloq].filter(([, h]) => h > Date.now()).map(([ip, hasta]) => ({ ip, hasta })) }));
@@ -1847,9 +1955,9 @@ app.post('/api/admin/consola/cmd', adminOnly, async (req, res) => {
   try {
     if (!c) out = '';
     else if (c === 'ayuda' || c === 'help') out = AYUDA;
-    else if (c === 'estado') { const e = await ejResumen(); await svCargada; out = [`Uptime: ${fmtDur(process.uptime())}`, `Node: ${process.version}  |  Memoria: ${Math.round(process.memoryUsage().rss / 1048576)} MB`, `Almacenamiento: ${store.kind}`, `Scripts: ${(await loadIndex()).length}  |  Ejecuciones hoy: ${e.hoy}  |  total: ${e.total}`, `Soporte: ${svDisponible() ? 'disponible' : 'no disponible'}  |  chats abiertos: ${[...SV.values()].filter((x) => x.estado === 'abierto').length}`, `IPs bloqueadas: ${[...segBloq].filter(([, h]) => h > Date.now()).length}`, `Vertix: ${DEEPSEEK_KEY ? 'activo' : 'sin clave'}  |  Discord bot: ${DC_TOKEN ? 'configurado' : 'no configurado'}`].join('\n'); }
+    else if (c === 'estado') { const e = await ejResumen(); out = [`Uptime: ${fmtDur(process.uptime())}`, `Node: ${process.version}  |  Memoria: ${Math.round(process.memoryUsage().rss / 1048576)} MB`, `Almacenamiento: ${store.kind}`, `Scripts: ${(await loadIndex()).length}  |  Ejecuciones hoy: ${e.hoy}  |  total: ${e.total}`, `Soporte: ${(await svDisp()) ? 'disponible' : 'no disponible'}  |  chats abiertos: ${(await svTodosChats()).filter((x) => x.estado === 'abierto').length}`, `IPs bloqueadas: ${[...segBloq].filter(([, h]) => h > Date.now()).length}`, `Vertix: ${DEEPSEEK_KEY ? 'activo' : 'sin clave'}  |  Discord bot: ${DC_TOKEN ? 'configurado' : 'no configurado'}`].join('\n'); }
     else if (c === 'ejecuciones') { const e = await ejResumen(); const f = a[0] ? e.scripts.filter((s) => s.slug === a[0]) : e.scripts; out = f.length ? f.map((s) => `${s.name.padEnd(28).slice(0, 28)} total ${String(s.total).padStart(6)}  hoy ${String(s.hoy).padStart(4)}  7d ${String(s.sem).padStart(5)}`).join('\n') : 'Sin datos.'; }
-    else if (c === 'soporte') { await svCargada; const l = [...SV.values()].filter((x) => x.estado === 'abierto'); out = l.length ? l.map((x) => `${x.id}  ${x.nombre}  (${x.modo})  ${x.msgs.length} msgs`).join('\n') : 'No hay chats abiertos.'; }
+    else if (c === 'soporte') { const l = (await svTodosChats()).filter((x) => x.estado === 'abierto'); out = l.length ? l.map((x) => `${x.id}  ${x.nombre}  (${x.modo})  ${svTotal(x)} msgs`).join('\n') : 'No hay chats abiertos.'; }
     else if (c === 'ips') { const l = [...segBloq].filter(([, h]) => h > Date.now()); out = l.length ? l.map(([x, h]) => `${x}  hasta ${new Date(h - 3 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')}`).join('\n') : 'No hay IPs bloqueadas.'; }
     else if (c === 'bloquear') { const h = Math.min(Math.max(Number(a[1]) || 24, 1), 720); if (!/^[0-9a-fA-F:.]{3,45}$/.test(a[0] || '')) out = 'Uso: bloquear <ip> [horas]'; else { segBloq.set(a[0], Date.now() + h * 3600e3); audit(req, 'consola: bloquear', a[0] + ' ' + h + 'h'); out = `IP ${a[0]} bloqueada ${h} h (en los loaders /s).`; } }
     else if (c === 'desbloquear') { if (!a[0]) out = 'Uso: desbloquear <ip>'; else { segBloq.delete(a[0]); audit(req, 'consola: desbloquear', a[0]); out = `IP ${a[0]} desbloqueada.`; } }
