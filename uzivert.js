@@ -1543,13 +1543,19 @@ async function svGuardar() {
 }
 // Con Redis (Vercel) cada chat vive en Redis: meta en el hash sv:m (token -> JSON) y mensajes en la lista sv:l:<token>.
 // Asi cualquier instancia del servidor ve el mismo chat y el soporte en vivo no se corta.
+let svEstC = null, svEstT = 0, svVioT = 0, svBarT = 0;           // caches cortos por instancia (ahorran comandos de Redis)
 const svEstado = async () => {                                     // { activo, visto }
   if (!KV) { await svCargada; return { activo: svActivo, visto: svVisto }; }
+  if (svEstC && Date.now() - svEstT < 8e3) return svEstC;
   const [a, v] = (await kv.cmd(['MGET', 'sv:activo', 'sv:visto'])) || [];
-  return { activo: a === '1', visto: Number(v) || 0 };
+  svEstC = { activo: a === '1', visto: Number(v) || 0 }; svEstT = Date.now(); return svEstC;
 };
 const svDisp = async () => { const e = await svEstado(); return e.activo && Date.now() - e.visto < 150e3; };
-const svVioAdmin = async () => { if (KV) await kv.set('sv:visto', Date.now(), 86400); else svVisto = Date.now(); };
+const svVioAdmin = async () => {
+  if (!KV) { svVisto = Date.now(); return; }
+  if (Date.now() - svVioT < 30e3) return;                          // con 30 s alcanza: la ventana es de 150 s
+  svVioT = Date.now(); await kv.set('sv:visto', Date.now(), 86400); svEstC = null;
+};
 async function svLoad(token, desde) {                              // desde = undefined -> todos los mensajes
   if (!KV) return SV.get(token) || null;
   const m = await kv.cmd(['HGET', 'sv:m', token]); if (!m) return null;
@@ -1664,7 +1670,7 @@ async function svBarrer() {
     } catch (e) { console.error('[soporte-vivo] barrer:', e.message); }
   }
 }
-const svBarrerSuave = async () => { if (!KV || (await svLock('sv:sw', 60))) await svBarrer(); };
+const svBarrerSuave = async () => { if (!KV) { await svBarrer(); return; } if (Date.now() - svBarT < 30e3) return; svBarT = Date.now(); if (await svLock('sv:sw', 60)) await svBarrer(); };
 if (!KV) setInterval(svBarrer, 15e3).unref();
 
 const svTokenDe = (req) => { const t = clean(req.query.token || (req.body && req.body.token), 60); return /^[A-Za-z0-9_-]{20,60}$/.test(t) ? t : null; };
@@ -1713,12 +1719,12 @@ app.get('/api/admin/soporte/estado', adminOnly, async (req, res) => { await svVi
 app.post('/api/admin/soporte/activo', adminOnly, async (req, res) => {
   const v = !!(req.body && req.body.valor);
   if (KV) { await kv.set('sv:activo', v ? '1' : '0', 30 * 86400); } else { await svCargada; svActivo = v; svMarcar(); }
-  await svVioAdmin(); res.json({ activo: v, disponible: await svDisp() });
+  svVioT = 0; svEstC = null; await svVioAdmin(); res.json({ activo: v, disponible: await svDisp() });
 });
 app.get('/api/admin/soporte/chats', adminOnly, async (req, res) => {
   await svVioAdmin(); await svBarrerSuave();
   const l = (await svTodosChats()).filter((c) => c.estado === 'abierto').sort((a, b) => b.ult - a.ult).map((c) => ({ id: c.id, nombre: c.nombre, contacto: c.contacto, modo: c.modo, ult: c.ult, sinLeer: c.sinLeer || 0, ultimo: KV ? c.ultimo || '' : (c.msgs[c.msgs.length - 1] || {}).t || '' }));
-  const e = await svEstado(); res.json({ activo: e.activo, disponible: await svDisp(), chats: l });
+  const e = await svEstado(); res.json({ activo: e.activo, disponible: e.activo && Date.now() - e.visto < 150e3, chats: l });
 });
 const svPorId = async (id, desde) => { const l = await svTodosChats(); const c = l.find((x) => x.id === String(id)); if (!c) return null; return KV ? svLoad(c.token, desde) : c; };
 app.get('/api/admin/soporte/chat', adminOnly, async (req, res) => {
@@ -1760,7 +1766,7 @@ async function stockEstado() {
   if (cambio) await stockGuardar(o);
   return STOCK_PLANES.map((p) => { const e = o[p.id], pronto = !!(p.desde && hoy < p.desde); return { id: p.id, nombre: p.nombre, robux: p.robux, pronto, desde: p.desde, stock: pronto || !e ? 0 : Math.max(0, e.n), max: pronto || !e ? 0 : e.max }; });
 }
-app.get('/api/stock', async (req, res) => { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=10'); try { res.json({ planes: await stockEstado(), hoy: dia() }); } catch (e) { res.status(503).json({ error: 'No se pudo leer el stock.' }); } });
+app.get('/api/stock', async (req, res) => { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60'); try { res.json({ planes: await stockEstado(), hoy: dia() }); } catch (e) { res.status(503).json({ error: 'No se pudo leer el stock.' }); } });
 app.get('/api/admin/stock', adminOnly, async (req, res) => { noStore(res); res.json({ planes: await stockEstado(), hoy: dia() }); });
 app.post('/api/admin/stock', adminOnly, needJson, async (req, res) => {
   noStore(res); const b = req.body || {}; const p = STOCK_PLANES.find((x) => x.id === b.plan); if (!p) return res.status(400).json({ error: 'Plan no válido.' });
