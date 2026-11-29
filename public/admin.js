@@ -132,7 +132,9 @@ boot();
     catch (err) { show($('sv-m'), err.message, false); }
   });
   $('sv-close').addEventListener('click', async () => { if (!sel) return; try { await api('/api/admin/soporte/cerrar', { method: 'POST', body: { id: sel } }); } catch {} sel = ''; $('sv-box').classList.add('hide'); lista(); });
-  setInterval(lista, 4000); setTimeout(lista, 800);
+  // en la pestana Soporte cada 6 s; en las otras cada 40 s (basta para que figures disponible)
+  let svUlt = 0;
+  setInterval(() => { const en = window.__adminTab && window.__adminTab() === 'soporte'; if (Date.now() - svUlt >= (en ? 5500 : 40000)) { svUlt = Date.now(); lista(); } }, 1000); setTimeout(() => { svUlt = Date.now(); lista(); }, 800);
 })();
 
 // ---- pestañas ----
