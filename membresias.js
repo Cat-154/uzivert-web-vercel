@@ -176,10 +176,10 @@ end
   // ---------------------------------------------------------------- scripts de cada plan (se cargan desde el admin)
   async function scriptDePlan(plan, req) {
     const d = await DB.get('config', 'script_' + plan);
-    if (d && d.codigo) return d.codigo;
-    if (plan === 'premium') { const e = await DB.get('config', 'script_exclusiva'); if (e && e.codigo) return e.codigo; }
+    if (d && d.codigo) return { codigo: d.codigo, origen: 'script del admin (' + plan + ', ' + String(d.codigo).length + ' caracteres)' };
+    if (plan === 'premium') { const e = await DB.get('config', 'script_exclusiva'); if (e && e.codigo) return { codigo: e.codigo, origen: 'script del admin (exclusiva, ' + String(e.codigo).length + ' caracteres)' }; }
     // Sin script propio del plan: entrega el hub grande (el hub pide solo su modulo Premium/Exclusiva con tu HWID ya vinculado)
-    return 'loadstring(game:HttpGet("' + baseUrl(req) + '/Api/UzivertHub/Auth2"))()';
+    return { codigo: 'loadstring(game:HttpGet("' + baseUrl(req) + '/Api/UzivertHub/Auth2"))()', origen: 'hub grande (Auth2)' };
   }
 
   // ---------------------------------------------------------------- RUTAS DEL EJECUTOR (solo GET)
@@ -257,8 +257,9 @@ end
       const hw = hh(h);
       if (!u.hwid) { u.hwid = hw; u.linkedAt = Date.now(); await guardar(u); audit(null, 'membresias: dispositivo vinculado', u.robloxName); }
       else if (u.hwid !== hw) return deny('Dispositivo distinto', 'Reseteá tu HWID desde el panel de Discord y volve a ejecutar.');
-      const codigo = await scriptDePlan(planDe(u), req);
-      lua(res, LUA_COMUN + `pcall(function()\n${bienvenidaLua(req, u)}end)\n` + codigo + '\n');
+      const sp = await scriptDePlan(planDe(u), req);
+      const aviso = 'pcall(function() game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Uzivert", Text = ' + JSON.stringify('Cargando: ' + sp.origen) + ', Duration = 8 }) end)\n';
+      lua(res, LUA_COMUN + `pcall(function()\n${bienvenidaLua(req, u)}end)\n` + aviso + sp.codigo + '\n');
     } catch (e) { console.error('[membresias] e', e.message); res.status(500).type('text/plain').send('warn("Uzivert: error interno")'); }
   });
   // 3b) Modulos de membresia (Premium / Exclusiva son pases separados y apilables). El hub gratis lo pide con userId + HWID.
