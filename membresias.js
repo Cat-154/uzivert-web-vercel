@@ -174,11 +174,12 @@ end
   };
 
   // ---------------------------------------------------------------- scripts de cada plan (se cargan desde el admin)
-  async function scriptDePlan(plan) {
+  async function scriptDePlan(plan, req) {
     const d = await DB.get('config', 'script_' + plan);
     if (d && d.codigo) return d.codigo;
     if (plan === 'premium') { const e = await DB.get('config', 'script_exclusiva'); if (e && e.codigo) return e.codigo; }
-    return 'print("Uzivert Hub: membresia verificada (todavia no hay script cargado para tu plan).")';
+    // Sin script propio del plan: entrega el hub grande (el hub pide solo su modulo Premium/Exclusiva con tu HWID ya vinculado)
+    return 'loadstring(game:HttpGet("' + baseUrl(req) + '/Api/UzivertHub/Auth2"))()';
   }
 
   // ---------------------------------------------------------------- RUTAS DEL EJECUTOR (solo GET)
@@ -256,7 +257,7 @@ end
       const hw = hh(h);
       if (!u.hwid) { u.hwid = hw; u.linkedAt = Date.now(); await guardar(u); audit(null, 'membresias: dispositivo vinculado', u.robloxName); }
       else if (u.hwid !== hw) return deny('Dispositivo distinto', 'Reseteá tu HWID desde el panel de Discord y volve a ejecutar.');
-      const codigo = await scriptDePlan(planDe(u));
+      const codigo = await scriptDePlan(planDe(u), req);
       lua(res, LUA_COMUN + `pcall(function()\n${bienvenidaLua(req, u)}end)\n` + codigo + '\n');
     } catch (e) { console.error('[membresias] e', e.message); res.status(500).type('text/plain').send('warn("Uzivert: error interno")'); }
   });
