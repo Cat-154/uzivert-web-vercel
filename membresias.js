@@ -174,12 +174,10 @@ end
   };
 
   // ---------------------------------------------------------------- scripts de cada plan (se cargan desde el admin)
+  // Los scripts guardados en el admin (script_premium / script_exclusiva) son MODULOS: los entrega /m2/modulo y los carga el hub.
+  // El loader personal entrega siempre el hub grande; el hub pide su modulo con tu HWID ya vinculado.
   async function scriptDePlan(plan, req) {
-    const d = await DB.get('config', 'script_' + plan);
-    if (d && d.codigo) return { codigo: d.codigo, origen: 'script del admin (' + plan + ', ' + String(d.codigo).length + ' caracteres)' };
-    if (plan === 'premium') { const e = await DB.get('config', 'script_exclusiva'); if (e && e.codigo) return { codigo: e.codigo, origen: 'script del admin (exclusiva, ' + String(e.codigo).length + ' caracteres)' }; }
-    // Sin script propio del plan: entrega el hub grande (el hub pide solo su modulo Premium/Exclusiva con tu HWID ya vinculado)
-    return { codigo: 'loadstring(game:HttpGet("' + baseUrl(req) + '/Api/UzivertHub/Auth2"))()', origen: 'hub grande (Auth2)' };
+    return { codigo: 'loadstring(game:HttpGet("' + baseUrl(req) + '/Api/UzivertHub/Auth2"))()', origen: 'hub grande + modulo ' + plan };
   }
 
   // ---------------------------------------------------------------- RUTAS DEL EJECUTOR (solo GET)
