@@ -105,21 +105,37 @@ local function UZ_CARD(t)
     gui.Name = "UzivertBienvenida"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.DisplayOrder = 999999
     local okp = pcall(function() gui.Parent = (gethui and gethui()) or game:GetService("CoreGui") end)
     if not okp or not gui.Parent then gui.Parent = UZ_LP:WaitForChild("PlayerGui") end
-    local c1 = t.oro and Color3.fromRGB(255, 205, 100) or Color3.fromRGB(190, 200, 228)
-    local c2 = t.oro and Color3.fromRGB(255, 150, 70) or Color3.fromRGB(120, 130, 170)
+    local ROJO, VERDE = Color3.fromRGB(214, 48, 60), Color3.fromRGB(64, 170, 104)
+    local c1 = t.oro and Color3.fromRGB(255, 214, 120) or Color3.fromRGB(250, 250, 252)
     local card = Instance.new("Frame")
-    card.AnchorPoint = Vector2.new(1, 0.5); card.Position = UDim2.new(1, 340, 0.5, 0)
-    card.Size = UDim2.fromOffset(300, 78); card.BackgroundColor3 = Color3.fromRGB(14, 15, 24); card.BorderSizePixel = 0; card.Parent = gui
+    card.AnchorPoint = Vector2.new(1, 0); card.Position = UDim2.new(1, 340, 0, 66)
+    card.Size = UDim2.fromOffset(300, 78); card.BackgroundColor3 = Color3.fromRGB(16, 20, 24); card.BorderSizePixel = 0; card.Parent = gui
     Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
-    local st = Instance.new("UIStroke", card); st.Thickness = 1.6; st.Color = Color3.new(1, 1, 1)
+    local bgg = Instance.new("UIGradient", card)
+    bgg.Rotation = 20
+    bgg.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 14, 20)), ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 34, 28)) })
+    local st = Instance.new("UIStroke", card); st.Thickness = 1.8; st.Color = Color3.new(1, 1, 1)
     local sg = Instance.new("UIGradient", st)
-    sg.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c1), ColorSequenceKeypoint.new(0.5, c2), ColorSequenceKeypoint.new(1, c1) })
+    sg.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, ROJO), ColorSequenceKeypoint.new(0.25, c1), ColorSequenceKeypoint.new(0.5, VERDE), ColorSequenceKeypoint.new(0.75, c1), ColorSequenceKeypoint.new(1, ROJO) })
+    -- nieve cayendo dentro de la tarjeta (detras del contenido)
+    local snow = Instance.new("Frame", card)
+    snow.Size = UDim2.fromScale(1, 1); snow.BackgroundTransparency = 1; snow.ClipsDescendants = true; snow.ZIndex = 1
+    Instance.new("UICorner", snow).CornerRadius = UDim.new(0, 12)
+    local copos = {}
+    for i = 1, 18 do
+        local f = Instance.new("Frame", snow)
+        local sz = 2 + (i % 3)
+        f.Size = UDim2.fromOffset(sz, sz); f.BackgroundColor3 = Color3.new(1, 1, 1); f.BorderSizePixel = 0
+        f.BackgroundTransparency = 0.2 + (i % 4) * 0.12; f.ZIndex = 1
+        Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
+        copos[i] = { f, math.random() * 300, 0.12 + math.random() * 0.16, math.random(), 0.8 + math.random() * 1.4, math.random() * 6.28 }
+    end
     -- foto de perfil
     local av = Instance.new("Frame", card)
-    av.AnchorPoint = Vector2.new(0, 0.5); av.Position = UDim2.new(0, 12, 0.5, -2); av.Size = UDim2.fromOffset(46, 46)
-    av.BackgroundColor3 = Color3.fromRGB(40, 44, 62); av.BorderSizePixel = 0
+    av.AnchorPoint = Vector2.new(0, 0.5); av.Position = UDim2.new(0, 12, 0.5, 0); av.Size = UDim2.fromOffset(46, 46)
+    av.BackgroundColor3 = Color3.fromRGB(40, 44, 62); av.BorderSizePixel = 0; av.ZIndex = 3
     Instance.new("UICorner", av).CornerRadius = UDim.new(1, 0)
-    local avs = Instance.new("UIStroke", av); avs.Thickness = 1.4; avs.Color = c1
+    local avs = Instance.new("UIStroke", av); avs.Thickness = 1.6; avs.Color = c1
     local asset
     if t.av and t.av ~= "" and writefile and getcustomasset then
         pcall(function()
@@ -130,34 +146,65 @@ local function UZ_CARD(t)
     end
     if asset then
         local im = Instance.new("ImageLabel", av)
-        im.Size = UDim2.fromScale(1, 1); im.BackgroundTransparency = 1; im.Image = asset; im.ScaleType = Enum.ScaleType.Crop
+        im.Size = UDim2.fromScale(1, 1); im.BackgroundTransparency = 1; im.Image = asset; im.ScaleType = Enum.ScaleType.Crop; im.ZIndex = 3
         Instance.new("UICorner", im).CornerRadius = UDim.new(1, 0)
     else
         local ini = Instance.new("TextLabel", av)
-        ini.Size = UDim2.fromScale(1, 1); ini.BackgroundTransparency = 1; ini.Font = Enum.Font.GothamBold; ini.TextSize = 20
+        ini.Size = UDim2.fromScale(1, 1); ini.BackgroundTransparency = 1; ini.Font = Enum.Font.GothamBold; ini.TextSize = 20; ini.ZIndex = 3
         ini.TextColor3 = Color3.new(1, 1, 1); ini.Text = string.upper(string.sub(tostring(t.nombre or "U"), 1, 1))
     end
+    -- gorro de navidad derecho sobre la foto: solo se mueve la punta con el pompon
+    local function gorro(cx, by, sc, z)
+        local function seg(w, h, top, col, r)
+            local f = Instance.new("Frame", card)
+            f.Size = UDim2.fromOffset(w * sc, h * sc); f.Position = UDim2.fromOffset(cx - w * sc / 2, by - top * sc)
+            f.BackgroundColor3 = col; f.BorderSizePixel = 0; f.ZIndex = z
+            Instance.new("UICorner", f).CornerRadius = UDim.new(0, r)
+            return f
+        end
+        local RED, WH = Color3.fromRGB(214, 40, 52), Color3.fromRGB(252, 252, 254)
+        seg(24, 7, 12, RED, 3); seg(18, 7, 18, RED, 3)
+        local tip = seg(12, 7, 24, RED, 3)
+        local band = seg(30, 6, 5, WH, 3); band.ZIndex = z + 1
+        local pom = seg(7, 7, 31, WH, 99); pom.ZIndex = z + 1
+        return function(tt)
+            local sw = math.sin(tt * 2.2)
+            tip.Position = UDim2.fromOffset(cx - 6 * sc + sw * 1.4 * sc, by - 24 * sc); tip.Rotation = sw * 7
+            pom.Position = UDim2.fromOffset(cx - 3.5 * sc + math.sin(tt * 2.2 + 0.5) * 2.8 * sc, by - 31 * sc + math.abs(sw) * 0.8)
+        end
+    end
+    local moverGorro = gorro(35, 20, 0.7, 5)
     local t1 = Instance.new("TextLabel", card)
-    t1.Position = UDim2.new(0, 68, 0, 10); t1.Size = UDim2.new(1, -78, 0, 18); t1.BackgroundTransparency = 1
-    t1.Text = t.l1 or ""; t1.TextXAlignment = Enum.TextXAlignment.Left; t1.TextColor3 = Color3.new(1, 1, 1)
+    t1.Position = UDim2.new(0, 68, 0, 10); t1.Size = UDim2.new(1, -78, 0, 18); t1.BackgroundTransparency = 1; t1.ZIndex = 3
+    t1.Text = t.l1 or ""; t1.TextXAlignment = Enum.TextXAlignment.Left; t1.TextColor3 = Color3.fromRGB(255, 246, 228)
     t1.Font = Enum.Font.GothamBold; t1.TextSize = 13; t1.TextTruncate = Enum.TextTruncate.AtEnd
     local t2 = Instance.new("TextLabel", card)
-    t2.Position = UDim2.new(0, 68, 0, 30); t2.Size = UDim2.new(1, -78, 0, 30); t2.BackgroundTransparency = 1
+    t2.Position = UDim2.new(0, 68, 0, 30); t2.Size = UDim2.new(1, -78, 0, 30); t2.BackgroundTransparency = 1; t2.ZIndex = 3
     t2.Text = t.l2 or ""; t2.TextXAlignment = Enum.TextXAlignment.Left; t2.TextYAlignment = Enum.TextYAlignment.Top
-    t2.TextColor3 = Color3.fromRGB(160, 166, 190); t2.Font = Enum.Font.Gotham; t2.TextSize = 11; t2.TextWrapped = true
+    t2.TextColor3 = Color3.fromRGB(190, 208, 192); t2.Font = Enum.Font.Gotham; t2.TextSize = 11; t2.TextWrapped = true
     local bb = Instance.new("Frame", card)
-    bb.AnchorPoint = Vector2.new(0, 1); bb.Position = UDim2.new(0, 14, 1, -6); bb.Size = UDim2.new(1, -28, 0, 3)
-    bb.BackgroundColor3 = Color3.fromRGB(40, 42, 60); bb.BorderSizePixel = 0
+    bb.AnchorPoint = Vector2.new(0, 1); bb.Position = UDim2.new(0, 14, 1, -6); bb.Size = UDim2.new(1, -28, 0, 3); bb.ZIndex = 3
+    bb.BackgroundColor3 = Color3.fromRGB(40, 36, 44); bb.BorderSizePixel = 0
     Instance.new("UICorner", bb).CornerRadius = UDim.new(1, 0)
     local bar = Instance.new("Frame", bb)
-    bar.Size = UDim2.fromScale(1, 1); bar.BackgroundColor3 = c1; bar.BorderSizePixel = 0
+    bar.Size = UDim2.fromScale(1, 1); bar.BackgroundColor3 = Color3.new(1, 1, 1); bar.BorderSizePixel = 0; bar.ZIndex = 4
     Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-    local conn = RS.Heartbeat:Connect(function() sg.Rotation = (os.clock() * 90) % 360 end)
+    local bg2 = Instance.new("UIGradient", bar)
+    bg2.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, ROJO), ColorSequenceKeypoint.new(1, VERDE) })
+    local conn = RS.Heartbeat:Connect(function()
+        local tt = os.clock()
+        sg.Rotation = (tt * 90) % 360
+        pcall(moverGorro, tt)
+        for _, c in ipairs(copos) do
+            local k = (tt * c[3] + c[4]) % 1
+            c[1].Position = UDim2.fromOffset((c[2] + math.sin(tt * c[5] + c[6]) * 8) % 300, k * 86 - 4)
+        end
+    end)
     local dur = t.dur or 7
-    TS:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(1, -16, 0.5, 0) }):Play()
+    TS:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(1, -14, 0, 66) }):Play()
     TS:Create(bar, TweenInfo.new(dur, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 1, 0) }):Play()
     task.delay(dur, function()
-        TS:Create(card, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 340, 0.5, 0) }):Play()
+        TS:Create(card, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 340, 0, 66) }):Play()
         task.wait(0.45); conn:Disconnect(); gui:Destroy()
     end)
 end
@@ -256,8 +303,7 @@ end
       if (!u.hwid) { u.hwid = hw; u.linkedAt = Date.now(); await guardar(u); audit(null, 'membresias: dispositivo vinculado', u.robloxName); }
       else if (u.hwid !== hw) return deny('Dispositivo distinto', 'Reseteá tu HWID desde el panel de Discord y volve a ejecutar.');
       const sp = await scriptDePlan(planDe(u), req);
-      const aviso = 'pcall(function() game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Uzivert", Text = ' + JSON.stringify('Cargando: ' + sp.origen) + ', Duration = 8 }) end)\n';
-      lua(res, LUA_COMUN + `pcall(function()\n${bienvenidaLua(req, u)}end)\n` + aviso + sp.codigo + '\n');
+      lua(res, LUA_COMUN + `pcall(function()\n${bienvenidaLua(req, u)}end)\n` + sp.codigo + '\n');
     } catch (e) { console.error('[membresias] e', e.message); res.status(500).type('text/plain').send('warn("Uzivert: error interno")'); }
   });
   // 3b) Modulos de membresia (Premium / Exclusiva son pases separados y apilables). El hub gratis lo pide con userId + HWID.
