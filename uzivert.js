@@ -802,7 +802,7 @@ const baseUrl = (req) => (env.PUBLIC_URL || `${String(req.headers['x-forwarded-p
 try { require(KV ? './baneos_kv' : './baneos')(app, { adminOnly, audit, store, limited, ip, clean, baseUrl, ROBLOX_USERS, apiAdmin }); } catch (e) { console.error('[baneos] no se cargo:', e.message); }
 try { require(KV ? './vertixmodo_kv' : './vertixmodo')(app, { adminOnly, audit, store }); } catch (e) { console.error('[vertix-modo] no se cargo:', e.message); }
 try { require('./membresias')(app, { adminOnly, audit, baseUrl, env, ROBLOX_USERS }); } catch (e) { console.error('[membresias] no se cargo:', e.message); }
-// Estado de UN script por su ruta o slug (lo consultan los loaders cada 10 s para cerrar el script si pasa a mantenimiento).
+// Estado de UN script por su ruta o slug (lo consultan los loaders cada 60 s para cerrar el script si pasa a mantenimiento).
 app.get('/api/estado-ruta', async (req, res) => {
   noStore(res);
   try {
@@ -810,6 +810,8 @@ app.get('/api/estado-ruta', async (req, res) => {
     const l = await loadIndex();
     const x = l.find((y) => y.alias && String(y.alias).toLowerCase() === r) || l.find((y) => y.slug === r);
     if (!x || (x.estado !== 'activo' && x.estado !== 'enlace')) return res.status(404).json({ error: 'No existe' });
+    // la CDN guarda la respuesta 30 s y la comparten todos los jugadores: menos invocaciones de funcion (solo si salio bien)
+    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=30');
     res.json({ situacion: x.situacion || 'ok' });
   } catch { res.status(500).json({ error: 'No se pudo leer' }); }
 });
