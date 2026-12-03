@@ -1379,7 +1379,7 @@ if tk then
   task.spawn(function()
     local last = tonumber(l) or 0
     while P.Parent do
-      task.wait(15)
+      task.wait(300)
       local okm, txt = pcall(G, B .. "/x/m?k=" .. tk .. "&l=" .. last .. "&v=2")
       if okm and type(txt) == "string" and txt:sub(1, 5) == "--UZ\\n" then
         local fx = loadstring(txt)
