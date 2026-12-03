@@ -802,7 +802,7 @@ const baseUrl = (req) => (env.PUBLIC_URL || `${String(req.headers['x-forwarded-p
 try { require(KV ? './baneos_kv' : './baneos')(app, { adminOnly, audit, store, limited, ip, clean, baseUrl, ROBLOX_USERS, apiAdmin }); } catch (e) { console.error('[baneos] no se cargo:', e.message); }
 try { require(KV ? './vertixmodo_kv' : './vertixmodo')(app, { adminOnly, audit, store }); } catch (e) { console.error('[vertix-modo] no se cargo:', e.message); }
 try { require('./membresias')(app, { adminOnly, audit, baseUrl, env, ROBLOX_USERS }); } catch (e) { console.error('[membresias] no se cargo:', e.message); }
-// Estado de UN script por su ruta o slug (lo consultan los loaders cada 60 s para cerrar el script si pasa a mantenimiento).
+// Estado de UN script por su ruta o slug (lo consultan los loaders cada 5 min para cerrar el script si pasa a mantenimiento).
 app.get('/api/estado-ruta', async (req, res) => {
   noStore(res);
   try {
