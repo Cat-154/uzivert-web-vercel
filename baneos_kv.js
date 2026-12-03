@@ -95,7 +95,7 @@ if motivo then uzBan(motivo) return end
 task.spawn(function()
     local t0 = os.clock()
     while os.clock() - t0 < 21600 do
-        task.wait(10)
+        task.wait(300)
         local ok2, r2 = pcall(function() return game:HttpGet(${base} .. "/b/c?r=1&u=" .. P.UserId .. "&c=" .. HS:UrlEncode(cid) .. "&h=" .. HS:UrlEncode(hw)) end)
         local m2 = ok2 and type(r2) == "string" and r2:match("^BAN|(.*)$")
         local tk2 = ok2 and type(r2) == "string" and r2:match("^OK|(%w+)$")
