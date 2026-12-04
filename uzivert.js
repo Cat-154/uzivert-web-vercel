@@ -1189,7 +1189,7 @@ function luaVivo(url) {
 task.spawn(function()
   local t0 = os.clock()
   while os.clock() - t0 < 7200 do
-    task.wait(15)
+    task.wait(90)
     local ok, res = pcall(function() return game:HttpGet(UZ_URL .. "?p=" .. os.time()) end)
     if ok and type(res) == "string" and #res > 0 and not res:find("UZIVERT_MANT", 1, true) then
       pcall(function()
@@ -1355,11 +1355,13 @@ async function xStub(req, res, next) {
   res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'no-store');
   if (!SLUG.test(slug)) return res.send(XDECOY);
   const ofus = xOfuscado();
-  if (ofus) return res.send('_G.UZ_S=' + JSON.stringify(slug) + '\n' + ofus);   // cargador ofuscado (cargador_ofuscado.lua junto a server.js)
-  const base = baseUrl(req);
+  const pollBase = String(env.POLL_BASE || '').replace(/\/$/, '');   // si hay Worker de chequeos, el cargador pregunta ahi (y no a Vercel)
+  if (ofus) return res.send('_G.UZ_S=' + JSON.stringify(slug) + '\n' + (pollBase ? '_G.UZ_PB=' + JSON.stringify(pollBase) + '\n' : '') + ofus);   // cargador ofuscado (cargador_ofuscado.lua junto a server.js)
+  const base = pollBase || baseUrl(req);   // todo lo que repite el cargador va al Worker; Vercel solo entrega este mini cargador
   res.send(`-- Uzivert
 local P = game:GetService("Players").LocalPlayer
 local B, S = ${JSON.stringify(base)}, ${JSON.stringify(slug)}
+local PB = ${JSON.stringify(pollBase || base)}
 local function G(u) return game:HttpGet(u) end
 local ex = "?"
 pcall(function() ex = tostring(identifyexecutor and identifyexecutor() or "?") end)
@@ -1380,7 +1382,7 @@ if tk then
     local last = tonumber(l) or 0
     while P.Parent do
       task.wait(300)
-      local okm, txt = pcall(G, B .. "/x/m?k=" .. tk .. "&l=" .. last .. "&v=2")
+      local okm, txt = pcall(G, PB .. "/x/m?k=" .. tk .. "&l=" .. last .. "&v=2")
       if okm and type(txt) == "string" and txt:sub(1, 5) == "--UZ\\n" then
         local fx = loadstring(txt)
         if fx then pcall(fx) end
