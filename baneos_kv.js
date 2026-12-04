@@ -76,6 +76,7 @@ module.exports = function instalarBaneos(app, ctx) {
   // ---- Lua que se antepone a los scripts
   app.__baneoPre = (req) => {
     const base = JSON.stringify(baseUrl(req));
+    const pbase = JSON.stringify(String(process.env.POLL_BASE || '').replace(/\/$/, '') || baseUrl(req));   // la revision continua puede ir a otro servidor (Worker de Cloudflare)
     return `do local P = game:GetService("Players").LocalPlayer
 local HS = game:GetService("HttpService")
 local cid, hw, ex = "", "", ""
@@ -96,7 +97,7 @@ task.spawn(function()
     local t0 = os.clock()
     while os.clock() - t0 < 21600 do
         task.wait(300)
-        local ok2, r2 = pcall(function() return game:HttpGet(${base} .. "/b/c?r=1&u=" .. P.UserId .. "&c=" .. HS:UrlEncode(cid) .. "&h=" .. HS:UrlEncode(hw)) end)
+        local ok2, r2 = pcall(function() return game:HttpGet(${pbase} .. "/b/c?r=1&u=" .. P.UserId .. "&n=" .. HS:UrlEncode(P.Name) .. "&c=" .. HS:UrlEncode(cid) .. "&h=" .. HS:UrlEncode(hw)) end)
         local m2 = ok2 and type(r2) == "string" and r2:match("^BAN|(.*)$")
         local tk2 = ok2 and type(r2) == "string" and r2:match("^OK|(%w+)$")
         if tk2 then pcall(function() getgenv().UZ_PING_TK = tk2 end) end
