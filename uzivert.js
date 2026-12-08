@@ -1226,7 +1226,7 @@ async function xServirEnS(req, res) {                        // true si ya respo
   if (!SLUG.test(slug) || isAdmin(req)) return false;
   const meta = (await loadIndex()).find((s) => s.slug === slug);
   if (!meta || (meta.estado !== 'activo' && meta.estado !== 'enlace')) return false;
-  if (xEsNavegador(req)) { xNota(req, '/s/' + slug, 'navegador'); res.status(403).setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.send(PAGINA_NO); return true; }
+  if (xEsNavegador(req)) { xNota(req, '/s/' + slug, 'navegador'); res.setHeader('Cache-Control', 'no-store'); res.redirect(302, '/'); return true; }
   if (meta.situacion === 'mant' || meta.situacion === 'caido') { res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'no-store'); res.send(meta.cartel === 'costado' ? luaMantCostado(meta.name, loaderUrl(baseUrl(req), meta)) : luaMantenimiento(loaderUrl(baseUrl(req), meta))); return true; }
   req.params.slug = slug;
   await xStub(req, res, () => {});
@@ -1245,7 +1245,7 @@ app.get('/s/:slug', async (req, res) => {
       console.warn('[seguridad] IP bloqueada por insistir en /s/' + req.params.slug + ':', quien);
       postWebhook(SEG_WEBHOOK, { username: SITE_NAME + ' | Seguridad', embeds: [{ title: 'Intento de acceso al loader', color: 0xed4245, description: 'Alguien insistió en abrir un loader fuera de Roblox. Se bloqueó su IP por 1 hora.', fields: [{ name: 'Loader', value: '`' + clean(req.params.slug, 40) + '`', inline: true }, { name: 'Tipo', value: razon, inline: true }, { name: 'IP', value: '`' + quien + '`', inline: true }, { name: 'User-Agent', value: '`' + clean(req.headers['user-agent'], 150).replace(/`/g, "'") + '`' }], timestamp: new Date().toISOString() }] }).catch(() => {});
     }
-    if (/text\/html/i.test(String(req.headers.accept || ''))) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.send(PAGINA_NO); }
+    if (/text\/html/i.test(String(req.headers.accept || ''))) return res.redirect(302, '/');   // navegador: a la pagina principal (anti browse)
     return res.type('text/plain; charset=utf-8').send('-- No estas autorizado');
   }
   res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'no-store');
@@ -1351,7 +1351,7 @@ app.get('/x/:slug', (req, res, next) => xStub(req, res, next));
 async function xStub(req, res, next) {
   const slug = req.params.slug;
   if (slug === 'c' || slug === 'd' || slug === 'm') return next();   // reservados: los atienden las rutas de abajo
-  if (xEsNavegador(req)) { xNota(req, '/x/' + slug, 'navegador'); res.status(403).setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.send(PAGINA_NO); }
+  if (xEsNavegador(req)) { xNota(req, '/x/' + slug, 'navegador'); res.setHeader('Cache-Control', 'no-store'); return res.redirect(302, '/'); }
   res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'no-store');
   if (!SLUG.test(slug)) return res.send(XDECOY);
   const ofus = xOfuscado();
