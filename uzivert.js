@@ -1510,6 +1510,60 @@ app.get('/favicon.ico', (req, res) => {                              // los nave
   res.setHeader('Content-Type', 'image/png'); res.setHeader('Cache-Control', 'public, max-age=86400');
   require('fs').createReadStream(f).pipe(res);
 });
+// ---------- MANTENIMIENTO DE LA PÁGINA ----------
+// Cuando está activo, quien abre la página en un navegador ve el cartel de mantenimiento (503). No afecta a los loaders (/s, /x, /m2, /api),
+// al panel (/admin) ni a ti: si tienes la sesión de admin abierta ves la página normal.
+let mantMem = { activo: false, texto: '', desde: 0 }, mantT = 0;
+async function mantLeer() {
+  if (Date.now() - mantT < 8e3) return mantMem;
+  try {
+    const j = KV ? await kv.getJSON('web:mant') : JSON.parse((await store.read('mantenimiento.json')) || 'null');
+    if (j && typeof j === 'object') mantMem = { activo: !!j.activo, texto: String(j.texto || '').slice(0, 300), desde: Number(j.desde) || 0 };
+  } catch (e) { console.error('[mant] leer:', e.message); }
+  mantT = Date.now();
+  return mantMem;
+}
+async function mantGuardar(o) {
+  mantMem = o; mantT = Date.now();
+  if (KV) await kv.setJSON('web:mant', o); else await store.write('mantenimiento.json', JSON.stringify(o));
+}
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function paginaMant(texto) {
+  // La página tiene una política de seguridad estricta: sin <style> ni <script> inline, solo atributos style.
+  const msg = escHtml(texto || 'Estamos mejorando la página. Vuelve en un rato.');
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0714">'
+    + '<meta http-equiv="refresh" content="60"><title>En mantenimiento | ' + escHtml(SITE_NAME) + '</title><link rel="icon" type="image/png" href="/logo.png"></head>'
+    + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#0b0714;color:#f2f3f6;font:500 16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center">'
+    + '<div style="max-width:460px;width:100%;padding:34px 26px;border:1px solid rgba(123,92,250,.35);border-radius:20px;background:#120c24;box-sizing:border-box">'
+    + '<img src="/logo.png" alt="" width="76" height="76" style="border-radius:50%;margin-bottom:10px">'
+    + '<h1 style="margin:0 0 8px;font-size:24px">En mantenimiento</h1><p style="margin:0 0 18px;color:#b9b4cf">' + msg + '</p>'
+    + '<a href="' + escHtml(DISCORD_INVITE) + '" style="display:inline-block;padding:11px 22px;border-radius:12px;background:#7b5cfa;color:#fff;text-decoration:none;font-weight:700">Entrar al Discord</a>'
+    + '<div style="margin-top:16px;color:#7f7a96;font-size:13px">' + escHtml(SITE_NAME) + '</div></div></body></html>';
+}
+const MANT_LIBRES = /^\/(api|s|x|m2|admin)(\/|$)|^\/(admin[\w-]*\.js|common\.js|logo\.png)$/i;
+app.get('/api/mantenimiento', async (req, res) => {   // público: lo usa la página y el bot. Tú, con la sesión de admin abierta, ves la página normal.
+  noStore(res); const m = await mantLeer(); const on = m.activo && !isAdmin(req);
+  res.json({ activo: on, texto: on ? m.texto : '', discord: DISCORD_INVITE });
+});
+app.get('/api/admin/mantenimiento', adminOnly, async (req, res) => { mantT = 0; res.json(await mantLeer()); });
+app.post('/api/admin/mantenimiento', adminOnly, async (req, res) => {
+  const b = req.body || {};
+  const o = { activo: b.activo === true, texto: clean(b.texto, 300), desde: b.activo === true ? Date.now() : 0 };
+  try { await mantGuardar(o); } catch (e) { return res.status(500).json({ error: 'No se pudo guardar: ' + e.message }); }
+  audit(req, o.activo ? 'Mantenimiento de la página ACTIVADO' : 'Mantenimiento de la página desactivado', o.texto);
+  res.json(o);
+});
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (MANT_LIBRES.test(req.path)) return next();
+  if (!/text\/html/i.test(String(req.headers.accept || ''))) return next();   // ejecutores y herramientas no son navegadores: no se tocan
+  try {
+    const m = await mantLeer();
+    if (!m.activo || isAdmin(req)) return next();
+    res.status(503).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '300' });
+    return res.send(paginaMant(m.texto));
+  } catch (e) { return next(); }
+});
 // Archivos de la página: carpeta public/, o (si subiste todo suelto en la raiz) solo estos archivos permitidos.
 const fs = require('fs');
 const PUBLIC_DIR = path.join(__dirname, 'public');
