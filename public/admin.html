@@ -112,6 +112,9 @@
     <div class="row" style="margin-top:6px"><input type="file" id="cr-fondo-f" accept="image/*" style="flex:1"><button class="ghost" id="cr-fondo-x">Quitar</button></div>
     <img id="cr-fondo-p" alt="" style="display:none;max-width:60%;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
     <div class="msg" id="cr-msg"></div></div>
+  <div class="card"><h3>Mantenimiento de la página <small id="mt-est"></small></h3><p>Mientras esté activo, quien abra la página ve el cartel de mantenimiento. Los loaders y este panel siguen funcionando, y tú (con la sesión abierta) ves la página normal.</p>
+    <label for="mt-txt">Mensaje que ve la gente (opcional)</label><input id="mt-txt" maxlength="300" placeholder="Estamos mejorando la página. Volvemos pronto.">
+    <div class="row" style="margin-top:8px"><button id="mt-tog">Cargando...</button></div><div class="msg" id="mt-m"></div></div>
   <div class="card"><h3>Diagnóstico</h3><p>Prueba si el servidor llega a Roblox y a Discord.</p><div class="row"><button class="ghost" id="diag">Ejecutar diagnóstico</button></div><pre class="ls hide" id="dpre" style="margin-top:10px"></pre></div>
 </div>
   </section>
