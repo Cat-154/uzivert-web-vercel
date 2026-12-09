@@ -30,3 +30,24 @@ window.copyText = async function (t, btn) {
   try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
   if (btn) { const o = btn.textContent; btn.textContent = 'Copiado'; setTimeout(() => (btn.textContent = o), 1400); }
 };
+
+// Cartel de mantenimiento: si el panel lo tiene activo, la página muestra el cartel en vez del contenido (no se aplica al panel de admin).
+(function () {
+  if (/^\/admin/i.test(location.pathname)) return;
+  const de = document.documentElement; let listo = false;
+  const volver = () => { if (!listo) { listo = true; de.style.visibility = ''; } };
+  de.style.visibility = 'hidden';
+  setTimeout(volver, 2500);   // si el servidor tarda, se muestra la página normal
+  function cartel(texto, dc) {
+    document.body.textContent = ''; document.body.style.cssText = 'margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#0b0714;color:#f2f3f6;text-align:center;font:500 16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    const box = document.createElement('div'); box.style.cssText = 'max-width:460px;width:100%;padding:34px 26px;border:1px solid rgba(123,92,250,.35);border-radius:20px;background:#120c24;box-sizing:border-box';
+    const img = document.createElement('img'); img.src = '/logo.png'; img.alt = ''; img.width = 76; img.height = 76; img.style.cssText = 'border-radius:50%;margin-bottom:10px'; img.onerror = () => img.remove();
+    const h = document.createElement('h1'); h.textContent = 'En mantenimiento'; h.style.cssText = 'margin:0 0 8px;font-size:24px';
+    const p = document.createElement('p'); p.textContent = texto || 'Estamos mejorando la página. Vuelve en un rato.'; p.style.cssText = 'margin:0 0 18px;color:#b9b4cf';
+    box.append(img, h, p);
+    if (dc) { const a = document.createElement('a'); a.href = dc; a.textContent = 'Entrar al Discord'; a.style.cssText = 'display:inline-block;padding:11px 22px;border-radius:12px;background:#7b5cfa;color:#fff;text-decoration:none;font-weight:700'; box.append(a); }
+    document.body.append(box); volver();
+    setInterval(() => { fetch('/api/mantenimiento', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!j.activo) location.reload(); }).catch(() => {}); }, 30000);
+  }
+  fetch('/api/mantenimiento', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j && j.activo) cartel(j.texto, j.discord); else volver(); }).catch(volver);
+})();
