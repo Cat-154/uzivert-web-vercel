@@ -327,3 +327,25 @@ $('se-add').onclick = async () => { try { await api('/api/admin/seguridad/bloque
   });
   fetch('/api/creador-info').then((r) => r.json()).then((i) => { vista('banner', !!i.banner); vista('fondo', !!i.fondo); }).catch(() => {});
 })();
+
+// ---- mantenimiento de la página
+(function () {
+  let activo = false;
+  const pinta = (r) => {
+    activo = !!r.activo;
+    $('mt-est').textContent = activo ? '(ACTIVO desde ' + fmtF(r.desde) + ')' : '(apagado)';
+    $('mt-tog').textContent = activo ? 'Desactivar mantenimiento' : 'Activar mantenimiento';
+    $('mt-tog').className = activo ? 'danger' : '';
+    if (document.activeElement !== $('mt-txt')) $('mt-txt').value = r.texto || '';
+  };
+  async function carga() { try { pinta(await api('/api/admin/mantenimiento')); } catch {} }
+  $('mt-tog').addEventListener('click', async () => {
+    const b = $('mt-tog'); b.disabled = true;
+    try { const r = await api('/api/admin/mantenimiento', { method: 'POST', body: { activo: !activo, texto: $('mt-txt').value } }); pinta(r); show($('mt-m'), r.activo ? 'Mantenimiento ACTIVADO: la página ya muestra el cartel.' : 'Mantenimiento desactivado: la página volvió a la normalidad.', true); }
+    catch (e) { show($('mt-m'), e.message, false); }
+    b.disabled = false;
+  });
+  setInterval(() => { if (!document.hidden && !$('panel').classList.contains('hide') && window.__adminTab && window.__adminTab() === 'sistema') carga(); }, 12000);
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.t === 'sistema') carga(); });
+  setTimeout(() => { if (window.__adminTab && window.__adminTab() === 'sistema') carga(); }, 1500);
+})();
